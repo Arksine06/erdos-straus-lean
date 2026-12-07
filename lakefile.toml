@@ -4,3 +4,4 @@ defaultTargets = ["UniversalGlue"]
 
 [[lean_lib]]
 name = "UniversalGlue"
+roots = ["UniversalGlue", "CoverWitness"]
