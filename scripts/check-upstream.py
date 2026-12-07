@@ -49,7 +49,7 @@ def main():
     check = (
         "import UpstreamTarget\nimport UpstreamCharacters\n"
         "import FullNorm\nimport NormProjection\nimport NormBudget\nimport ResidueSign\nimport TwoArmSieve\n"
-        "import SignBalance\nimport CyclicDivisorBlock\n"
+        "import SignBalance\nimport CyclicDivisorBlock\nimport DivisorFiber\n"
         # Preserve the source's binder name even when its proof is unused in the body.
         "set_option linter.unusedVariables false in\n"
         f"private def PinnedStatement : Prop := ∀ {match['binders']},\n{match['body']}\n"
@@ -76,6 +76,10 @@ def main():
         "#print axioms ErdosStraus.DivisorBlock.enlargeStabilizer\n"
         "#print axioms ErdosStraus.DivisorBlock.enlargeByQuotientOrder\n"
         "#print axioms ErdosStraus.DivisorBlock.targetRepresented\n"
+        "#print axioms ErdosStraus.DivisorFiber.liftByChoices\n"
+        "#print axioms ErdosStraus.DivisorFiber.divisorInFiber\n"
+        "#print axioms ErdosStraus.DivisorFiber.threeChoiceGrowth\n"
+        "#print axioms ErdosStraus.DivisorFiber.allDigits\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
