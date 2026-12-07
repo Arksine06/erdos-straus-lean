@@ -48,7 +48,8 @@ def main():
         raise SystemExit("The conjecture declaration could not be extracted.")
     check = (
         "import UpstreamTarget\nimport UpstreamCharacters\n"
-        "import FullNorm\nimport NormProjection\nimport ResidueSign\nimport TwoArmSieve\n"
+        "import FullNorm\nimport NormProjection\nimport NormBudget\nimport ResidueSign\nimport TwoArmSieve\n"
+        "import SignBalance\n"
         # Preserve the source's binder name even when its proof is unused in the body.
         "set_option linter.unusedVariables false in\n"
         f"private def PinnedStatement : Prop := ∀ {match['binders']},\n{match['body']}\n"
@@ -61,6 +62,17 @@ def main():
         "#print axioms ErdosStraus.Norm.fullNormStrictGain\n"
         "#print axioms ErdosStraus.Projection.projectedNormPair\n"
         "#print axioms ErdosStraus.Projection.shortQuotientsDistinct\n"
+        "#print axioms ErdosStraus.Norm.anySplitIffSquare\n"
+        "#print axioms ErdosStraus.Norm.denominatorsIndependentOfSplit\n"
+        "#print axioms ErdosStraus.Norm.decompositionOfSquareBudget\n"
+        "#print axioms ErdosStraus.Norm.projectedSquareBudget\n"
+        "#print axioms ErdosStraus.Norm.projectedCoprimeSquareBudget\n"
+        "#print axioms ErdosStraus.Norm.squareBudgetKernel\n"
+        "#print axioms ErdosStraus.Norm.singlePrimeBudget\n"
+        "#print axioms ErdosStraus.Norm.normFromDecomposition\n"
+        "#print axioms ErdosStraus.Norm.projectedSquareStrictGain\n"
+        "#print axioms ErdosStraus.SignBalance.afterDeletion\n"
+        "#print axioms ErdosStraus.SignBalance.numericalMargin\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
