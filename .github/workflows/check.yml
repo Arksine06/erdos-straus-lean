@@ -24,7 +24,7 @@ jobs:
           use-github-cache: "false"
       - name: Fetch the compiled mathlib imports
         run: |
-          mapfile -t modules < <(sed -n 's/^import \(Mathlib\.[[:alnum:]_.]*\)$/\1/p' Upstream*.lean | sort -u)
+          mapfile -t modules < <(git grep -h '^import Mathlib\.' -- '*.lean' | cut -d' ' -f2 | sort -u)
           lake exe cache get "${modules[@]}"
       - name: Build all proof modules
         run: lake build

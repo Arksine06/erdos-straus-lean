@@ -48,6 +48,7 @@ def main():
         raise SystemExit("The conjecture declaration could not be extracted.")
     check = (
         "import UpstreamTarget\nimport UpstreamCharacters\n"
+        "import FullNorm\nimport NormProjection\nimport ResidueSign\nimport TwoArmSieve\n"
         # Preserve the source's binder name even when its proof is unused in the body.
         "set_option linter.unusedVariables false in\n"
         f"private def PinnedStatement : Prop := ∀ {match['binders']},\n{match['body']}\n"
@@ -56,6 +57,12 @@ def main():
         "#print axioms ErdosStraus.Upstream.orderedTargetIffPrimeBranch\n"
         "#print axioms ErdosStraus.Character.jacobi253_eq_mathlib\n"
         "#print axioms ErdosStraus.Character.doubleNegativeStandard\n"
+        "#print axioms ErdosStraus.Norm.fromSingleDivisorBudget\n"
+        "#print axioms ErdosStraus.Norm.fullNormStrictGain\n"
+        "#print axioms ErdosStraus.Projection.projectedNormPair\n"
+        "#print axioms ErdosStraus.Projection.shortQuotientsDistinct\n"
+        "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
+        "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
     run = subprocess.run(
         ["lake", "env", "lean", "--stdin"], input=check, cwd=ROOT,

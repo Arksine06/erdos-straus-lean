@@ -26,6 +26,10 @@ After building, run `python scripts/check-upstream.py` with Python 3.11 or later
 | [EasyOrdered](EasyOrdered.lean) | Explicit ordered witnesses cover all even inputs greater than two and all inputs congruent to 3 modulo 4. |
 | [UpstreamTarget](UpstreamTarget.lean) | The upstream rational statement for all natural inputs greater than two is equivalent to the existence of a positive decomposition for every prime congruent to 1 modulo 4. The latter universal assertion remains open. |
 | [UpstreamCharacters](UpstreamCharacters.lean) | The local symbol at 253 agrees with mathlib's `jacobiSym` for every natural numerator. The two specified progressions have both standard Legendre symbols equal to -1 and the standard Jacobi symbol equal to +1. |
+| [FullNorm](FullNorm.lean) | A divisor of the full integer `p² + 4dc` gives a lattice point. A divisibility check on one coordinate suffices to recover three positive denominators. For `p = 41161` the full integer succeeds even though every divisor in the shorter test fails. |
+| [ResidueSign](ResidueSign.lean) | If all pairs and triples of group elements with the same prescribed product have the same product of labels, those labels define a homomorphism. A defect in multiplicativity gives an explicit collision at that target. |
+| [TwoArmSieve](TwoArmSieve.lean) | The two-coordinate Bonferroni bounds, the pointwise square minorant and its exact loss in a finite independent product model are kernel-checked. The arithmetic asymptotics and the signed lower bound for the real box are separate questions. |
+| [NormProjection](NormProjection.lean) | Divisors covering all units modulo a base can correct the residue of an actual factor of the norm. Both complementary divisors meet the base target. Distinct short multipliers produce different quotient residues modulo any modulus coprime to their common factor. |
 
 The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
 
