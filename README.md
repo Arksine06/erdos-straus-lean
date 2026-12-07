@@ -4,7 +4,13 @@ This project checks individual lemmas for [Erdős problem 242](https://github.co
 
 ## Build
 
-Install Lean through [elan](https://lean-lang.org/install/) and run `lake build` from the repository root. The toolchain file pins the version. The **Check proofs** workflow runs on pushes and pull requests and reports the result for the corresponding commit.
+Install Lean through [elan](https://lean-lang.org/install/). From the repository root, run `lake exe cache get` to fetch precompiled mathlib dependencies, then `lake build`. The **Check proofs** workflow runs on pushes and pull requests.
+
+## Upstream references
+
+The reference statement is [`Erdos242.erdos_242` in Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean#L39-L43). The project uses the same [Lean version](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/lean-toolchain) and [mathlib revision](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/lake-manifest.json) as that snapshot. The standard symbols come from [mathlib's Jacobi symbol module](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/NumberTheory/LegendreSymbol/JacobiSymbol.lean).
+
+After building, run `python scripts/check-upstream.py` with Python 3.11 or later. It retrieves the pinned problem, verifies its Git blob and the dependency versions, and passes the complete theorem signature to Lean. Lean checks definitional equality with the project target. Only the type is used. The upstream open proof is omitted.
 
 ## Checked statements
 
@@ -18,6 +24,8 @@ Install Lean through [elan](https://lean-lang.org/install/) and run `lake build`
 | [NormGluing](NormGluing.lean) | Given a first denominator A with 4A = p + h, two divisors of pA whose sum is divisible by h give explicit positive denominators. A separate lemma derives that divisibility from a complementary factor identity and a coprimality hypothesis. |
 | [StrictOrder](StrictOrder.lean) | For a prime congruent to 1 modulo 4, any positive decomposition has pairwise distinct denominators and can be sorted. Scaling preserves strict order. |
 | [EasyOrdered](EasyOrdered.lean) | Explicit ordered witnesses cover all even inputs greater than two and all inputs congruent to 3 modulo 4. |
+| [UpstreamTarget](UpstreamTarget.lean) | The upstream rational statement for all natural inputs greater than two is equivalent to the existence of a positive decomposition for every prime congruent to 1 modulo 4. The latter universal assertion remains open. |
+| [UpstreamCharacters](UpstreamCharacters.lean) | The local symbol at 253 agrees with mathlib's `jacobiSym` for every natural numerator. The two specified progressions have both standard Legendre symbols equal to -1 and the standard Jacobi symbol equal to +1. |
 
 The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
 

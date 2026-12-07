@@ -2,6 +2,11 @@ name = "erdos-straus-lean"
 version = "0.1.0"
 defaultTargets = ["UniversalGlue"]
 
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
+
 [[lean_lib]]
 name = "UniversalGlue"
-roots = ["UniversalGlue", "CoverWitness", "ExactGluing", "CharacterObstruction", "Jacobi253", "NormGluing", "StrictOrder", "EasyOrdered"]
+roots = ["UniversalGlue", "CoverWitness", "ExactGluing", "CharacterObstruction", "Jacobi253", "NormGluing", "StrictOrder", "EasyOrdered", "UpstreamTarget", "UpstreamCharacters"]

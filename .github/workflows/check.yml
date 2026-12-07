@@ -17,4 +17,16 @@ jobs:
         run: python3 scripts/check-language.py
       - uses: leanprover/lean-action@v1
         with:
-          build: "true"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Fetch the compiled mathlib imports
+        run: |
+          mapfile -t modules < <(sed -n 's/^import \(Mathlib\.[[:alnum:]_.]*\)$/\1/p' Upstream*.lean | sort -u)
+          lake exe cache get "${modules[@]}"
+      - name: Build all proof modules
+        run: lake build
+      - name: Compare the target with the pinned upstream declaration
+        run: python3 scripts/check-upstream.py
