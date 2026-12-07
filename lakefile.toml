@@ -1,0 +1,6 @@
+name = "erdos-straus-lean"
+version = "0.1.0"
+defaultTargets = ["UniversalGlue"]
+
+[[lean_lib]]
+name = "UniversalGlue"

@@ -1,0 +1,20 @@
+name: Check proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check project language
+        run: python3 scripts/check-language.py
+      - uses: leanprover/lean-action@v1
+        with:
+          build: "true"
