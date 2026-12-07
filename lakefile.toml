@@ -4,4 +4,4 @@ defaultTargets = ["UniversalGlue"]
 
 [[lean_lib]]
 name = "UniversalGlue"
-roots = ["UniversalGlue", "CoverWitness"]
+roots = ["UniversalGlue", "CoverWitness", "ExactGluing", "CharacterObstruction", "Jacobi253", "NormGluing", "StrictOrder", "EasyOrdered"]

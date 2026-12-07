@@ -1,6 +1,6 @@
 # Erdos-Straus in Lean
 
-This project checks individual lemmas about expressing `4/n` as a sum of three positive unit fractions. The general existence conjecture remains open in this project.
+This project checks individual lemmas for [Erdős problem 242](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean). The upstream statement asks for three strictly increasing positive denominators for every natural number greater than two. Its proof is open. The local `Decomposition` predicate records positivity and the cleared-denominator identity; the order lemmas below handle the additional condition.
 
 ## Build
 
@@ -12,8 +12,16 @@ Install Lean through [elan](https://lean-lang.org/install/) and run `lake build`
 | --- | --- |
 | [UniversalGlue](UniversalGlue.lean) | A positive decomposition for a divisor gives a positive decomposition for any positive multiple. |
 | [CoverWitness](CoverWitness.lean) | The squares of units modulo 840 have exactly six possible residues. Two classes modulo 629909280 lift to ten specified classes modulo 3149546400. Two of the lifted classes admit explicit positive decompositions for every input. |
+| [ExactGluing](ExactGluing.lean) | If `4*k*b*j = p*s + 1` and `s` divides `b+j`, positive inputs and arms give three explicit positive denominators. The file proves the cross-multiplied identity and all three positivity claims. |
+| [CharacterObstruction](CharacterObstruction.lean) | Both specified progressions have no square root modulo 11 or 23. A given factorization of a nonsquare contains a nonsquare factor. For every input congruent to 14 modulo 23, one of two explicit shifts is divisible by 23 exactly once. |
+| [Jacobi253](Jacobi253.lean) | On the two progressions, the Legendre symbols at 11 and 23 both equal -1. Their product gives Jacobi symbol +1 at 253, even though the input has no square root modulo 253. For every numerator the symbol vanishes exactly on multiples of 11 or 23. |
+| [NormGluing](NormGluing.lean) | Given a first denominator A with 4A = p + h, two divisors of pA whose sum is divisible by h give explicit positive denominators. A separate lemma derives that divisibility from a complementary factor identity and a coprimality hypothesis. |
+| [StrictOrder](StrictOrder.lean) | For a prime congruent to 1 modulo 4, any positive decomposition has pairwise distinct denominators and can be sorted. Scaling preserves strict order. |
+| [EasyOrdered](EasyOrdered.lean) | Explicit ordered witnesses cover all even inputs greater than two and all inputs congruent to 3 modulo 4. |
 
 The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
+
+The gluing theorems construct denominators once the hypotheses hold for the chosen input. Establishing that every input admits the required factors is the open existence step.
 
 ## Contributing
 
