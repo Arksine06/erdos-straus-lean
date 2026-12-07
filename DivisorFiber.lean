@@ -1,6 +1,10 @@
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.Combinatorics.Additive.CauchyDavenport
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import UniversalGlue
 
 /-! # Lifting divisor choices through a reduction map
 
@@ -97,3 +101,78 @@ theorem allDigits {p : ℕ} (hp : p.Prime) (menus : List (Finset (ZMod p)))
   simp [full]
 
 end ErdosStraus.DivisorFiber
+
+namespace ErdosStraus.PeriodLift
+
+open ErdosStraus.Universal
+
+/-- The period identity holds over the integers, also for a composite
+enlarged modulus Q = 2783 k. -/
+theorem armIdentity {p n Q h x : ℤ}
+    (factor : p + 768 * n = Q * h) (step : 4 * x = p + Q) :
+    4 * (x + 192 * n) = Q * (h + 1) := by
+  linear_combination factor + step
+
+/-- The chosen factor and its complement multiply to the first denominator
+squared. Their two sums with that denominator have explicit quotients by Q. -/
+theorem armProducts {n j Q t : ℕ} (period : j + 8 = Q * t) :
+    (192 * n) * (3 * n * j ^ 2) = (24 * n * j) ^ 2 ∧
+    24 * n * j + 192 * n = Q * (24 * n * t) ∧
+    24 * n * j + 3 * n * j ^ 2 = Q * (3 * n * j * t) := by
+  refine ⟨by ring, ?_, ?_⟩
+  · calc
+      _ = (24 * n) * (j + 8) := by ring
+      _ = _ := by rw [period]; ring
+  · calc
+      _ = (3 * n * j) * (j + 8) := by ring
+      _ = _ := by rw [period]; ring
+
+/-- One period supplies both remaining denominators in positive integers. -/
+theorem fromPeriod {p n j Q t : ℕ} (hp : 0 < p) (hn : 0 < n) (hj : 0 < j) (ht : 0 < t)
+    (step : 4 * (24 * n * j) = p + Q) (period : j + 8 = Q * t) :
+    Decomposition p (24 * n * j) (24 * p * n * t) (3 * p * n * j * t) := by
+  let x := 24 * n * j
+  let y := 24 * p * n * t
+  let z := 3 * p * n * j * t
+  have split : Q * (y * z) = p * x * (y + z) := by
+    calc
+      _ = (72 * p ^ 2 * n ^ 2 * j * t) * (Q * t) := by dsimp [y, z]; ring
+      _ = _ := by rw [← period]; dsimp [x, y, z]; ring
+  refine ⟨by positivity, by positivity, by positivity, ?_⟩
+  change 4 * x * y * z = p * (x * y + x * z + y * z)
+  calc
+    _ = (4 * x) * (y * z) := by ring
+    _ = (p + Q) * (y * z) := by rw [show 4 * x = p + Q from step]
+    _ = _ := by rw [add_mul, split]; ring
+
+/-- A positive input and a complementary factor h with h+1 = 96 n t
+already force the positive first denominator. Taking Q = 2783 k gives
+the enlarged-modulus construction at the original input. -/
+theorem fromComplementaryPeriod {p n Q h t : ℕ} (hp : 0 < p)
+    (factor : p + 768 * n = Q * h) (period : h + 1 = 96 * n * t) :
+    ∃ j : ℕ, j + 8 = Q * t ∧
+      Decomposition p (24 * n * j) (24 * p * n * t) (3 * p * n * j * t) := by
+  have scaled : p + Q + 768 * n = 96 * n * (Q * t) := by
+    calc
+      _ = Q * h + Q := by omega
+      _ = Q * (h + 1) := by ring
+      _ = _ := by rw [period]; ring
+  have large : 8 < Q * t := by
+    by_contra! small
+    have bound := Nat.mul_le_mul_left (96 * n) small
+    have cap : 96 * n * 8 = 768 * n := by ring
+    omega
+  let j := Q * t - 8
+  have positiveJ : 0 < j := by dsimp [j]; omega
+  have lift : j + 8 = Q * t := by dsimp [j]; omega
+  have expand : 96 * n * (j + 8) = 96 * n * j + 768 * n := by ring
+  rw [← lift, expand] at scaled
+  have step : 4 * (24 * n * j) = p + Q := by
+    calc
+      _ = 96 * n * j := by ring
+      _ = _ := by omega
+  have hn : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at period)
+  have ht : 0 < t := Nat.pos_of_ne_zero (by rintro rfl; simp at period)
+  exact ⟨j, lift, fromPeriod hp hn positiveJ ht step lift⟩
+
+end ErdosStraus.PeriodLift

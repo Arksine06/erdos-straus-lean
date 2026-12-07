@@ -80,6 +80,10 @@ def main():
         "#print axioms ErdosStraus.DivisorFiber.divisorInFiber\n"
         "#print axioms ErdosStraus.DivisorFiber.threeChoiceGrowth\n"
         "#print axioms ErdosStraus.DivisorFiber.allDigits\n"
+        "#print axioms ErdosStraus.PeriodLift.armIdentity\n"
+        "#print axioms ErdosStraus.PeriodLift.armProducts\n"
+        "#print axioms ErdosStraus.PeriodLift.fromPeriod\n"
+        "#print axioms ErdosStraus.PeriodLift.fromComplementaryPeriod\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
