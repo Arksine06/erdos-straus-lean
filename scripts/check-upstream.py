@@ -49,7 +49,7 @@ def main():
     check = (
         "import UpstreamTarget\nimport UpstreamCharacters\n"
         "import FullNorm\nimport NormProjection\nimport NormBudget\nimport ResidueSign\nimport TwoArmSieve\n"
-        "import SignBalance\nimport CyclicDivisorBlock\nimport DivisorFiber\n"
+        "import SignBalance\nimport CyclicDivisorBlock\nimport DivisorFiber\nimport SingletonGluing\n"
         # Preserve the source's binder name even when its proof is unused in the body.
         "set_option linter.unusedVariables false in\n"
         f"private def PinnedStatement : Prop := ∀ {match['binders']},\n{match['body']}\n"
@@ -80,6 +80,11 @@ def main():
         "#print axioms ErdosStraus.DivisorFiber.divisorInFiber\n"
         "#print axioms ErdosStraus.DivisorFiber.threeChoiceGrowth\n"
         "#print axioms ErdosStraus.DivisorFiber.allDigits\n"
+        "#print axioms ErdosStraus.SingletonGluing.compatiblePair\n"
+        "#print axioms ErdosStraus.SingletonGluing.overlapIdentity\n"
+        "#print axioms ErdosStraus.SingletonGluing.xorProduct\n"
+        "#print axioms ErdosStraus.SingletonGluing.exactDivisorOfNeutralOverlap\n"
+        "#print axioms ErdosStraus.SingletonGluing.exactQuotientDivisor\n"
         "#print axioms ErdosStraus.PeriodLift.armIdentity\n"
         "#print axioms ErdosStraus.PeriodLift.armProducts\n"
         "#print axioms ErdosStraus.PeriodLift.fromPeriod\n"
