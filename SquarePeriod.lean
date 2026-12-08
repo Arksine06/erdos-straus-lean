@@ -258,4 +258,85 @@ theorem unitRootChoice (x : ℕ) :
   · exact ⟨1816, choose 1816 (by decide) (by omega) (by omega)⟩
   · exact ⟨1, choose 1 (by decide) (by simpa using h11) (by simpa using h23)⟩
 
+/-- Keeping the complementary factor fixed, the exact table hit is equivalent
+to splitting the given integer into a factor pair with the required period.
+The same factor and the same square scale are used in both directions. -/
+theorem fixedFactorIff {p s D Q K B w : ℕ} (hp : 0 < p) (hw : 0 < w)
+    (step : p + Q*K = 96*s*D*B) :
+    (∃ h, Q*K*h = p + 768*s*(D*w)^2 ∧ 96*s*D*w ∣ h+1) ↔
+    ∃ v t, B = w*v ∧ v+8*D*w = Q*K*t := by
+  have prodPos : 0 < 96*s*D*B := by rw [← step]; positivity
+  have scalePos : 0 < 96*s*D := Nat.pos_of_mul_pos_right prodPos
+  have Bpos : 0 < B := Nat.pos_of_mul_pos_left prodPos
+  constructor
+  · rintro ⟨h, table, t, hit⟩
+    have sum : B+8*D*w^2 = w*(Q*K*t) := by
+      apply Nat.eq_of_mul_eq_mul_left scalePos
+      calc
+        _ = (p+Q*K)+768*s*(D*w)^2 := by rw [step]; ring
+        _ = Q*K*(h+1) := by rw [mul_add, table]; ring
+        _ = _ := by rw [hit]; ring
+    have factor : w ∣ B := by
+      apply (Nat.dvd_add_iff_left (show w ∣ 8*D*w^2 from ⟨8*D*w, by ring⟩)).mpr
+      exact ⟨Q*K*t, sum⟩
+    obtain ⟨v, pair⟩ := factor
+    refine ⟨v, t, pair, Nat.eq_of_mul_eq_mul_left hw ?_⟩
+    calc
+      w*(v+8*D*w) = B+8*D*w^2 := by rw [pair]; ring
+      _ = _ := sum
+  · rintro ⟨v, t, pair, period⟩
+    have vpos : 0 < v := Nat.pos_of_mul_pos_left (by rwa [← pair] : 0 < w*v)
+    have tpos : 0 < t :=
+      Nat.pos_of_mul_pos_left (show 0 < Q*K*t by rw [← period]; positivity)
+    have hpos : 0 < 96*s*D*w*t := Nat.mul_pos (Nat.mul_pos scalePos hw) tpos
+    let h := 96*s*D*w*t-1
+    have hit : h+1 = 96*s*D*w*t := by dsimp [h]; omega
+    refine ⟨h, Nat.add_right_cancel (m := Q*K) ?_, t, hit⟩
+    calc
+      Q*K*h+Q*K = Q*K*(h+1) := by ring
+      _ = 96*s*D*w*(v+8*D*w) := by rw [hit, period]; ring
+      _ = (p+Q*K)+768*s*(D*w)^2 := by rw [step, pair]; ring
+      _ = _ := by ring
+
+/-- A compatible factor pair supplies the three positive denominators, with
+the original complementary factor and the quotient from its congruence. -/
+theorem fromFixedFactorPair {p s D Q K B w v t : ℕ} (hp : 0 < p)
+    (step : p + Q*K = 96*s*D*B) (pair : B = w*v)
+    (period : v+8*D*w = Q*K*t) :
+    Decomposition p (24*s*(D*w)*v) (24*p*s*(D*w)*t) (3*p*s*t*v) := by
+  have first : p + Q*K*1 = 96*(D*w)*s*v := by rw [mul_one, step, pair]; ring
+  have arm : v+8*(D*w) = Q*K*t := by rw [← period]; ring
+  simpa using fromTableQuotient (Q := Q) (R := K) (j := 1) hp first arm (one_dvd t)
+
+/-- A square root of one preserves the prefix divisibility on the same table. -/
+theorem liftPrefixRoot {p s D m v : ℕ} (root : m ∣ p+768*s*D^2)
+    (unit : v^2 ≡ 1 [MOD m]) : m ∣ p+768*s*(D*v)^2 := by
+  apply Nat.modEq_zero_iff_dvd.mp
+  have transfer : p+768*s*(D*v)^2 ≡ p+768*s*D^2 [MOD m] := by
+    simpa only [mul_pow, ← Nat.mul_assoc, Nat.mul_one] using
+      (unit.mul_left (768*s*D^2)).add_left p
+  exact transfer.trans (Nat.modEq_zero_iff_dvd.mpr root)
+
+/-- For a compatible prefix, the entire divisibility test is precisely the
+test at the remaining coprime factor. -/
+theorem fixedBlockIffTerminal {p s D Q a b v : ℕ}
+    (cop : (Q*a).Coprime b) (root : Q*a ∣ p+768*s*D^2)
+    (unit : v ≡ 1 [MOD Q*a]) :
+    Q*a*b ∣ p+768*s*(D*v)^2 ↔ b ∣ p+768*s*(D*v)^2 := by
+  have u : v^2 ≡ 1 [MOD Q*a] := by simpa using unit.pow 2
+  exact ⟨fun h => (Nat.dvd_mul_left b (Q*a)).trans h,
+    fun h => cop.mul_dvd_of_dvd_of_dvd (liftPrefixRoot root u) h⟩
+
+/-- True denotes the color that requires two different pools. -/
+def CompatibleColors (leftColor leftPool rightColor rightPool : Bool) : Prop :=
+  leftColor = rightColor ∧ (leftColor = true → leftPool ≠ rightPool)
+
+/-- Start in opposite pools. If the first two colors do not give a match,
+choose the third pool opposite the first true-colored prefix. Every third
+color then matches one of those prefixes. -/
+theorem threePrimeColorMatch (a b : Bool) :
+    CompatibleColors a false b true ∨
+    (∀ c : Bool, CompatibleColors a false c a ∨ CompatibleColors b true c a) := by
+  cases a <;> cases b <;> simp [CompatibleColors, Bool.forall_bool]
+
 end ErdosStraus.SquarePeriod

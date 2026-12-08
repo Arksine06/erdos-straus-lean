@@ -109,6 +109,11 @@ def main():
         "#print axioms ErdosStraus.SquarePeriod.tableDvdIffNormPair\n"
         "#print axioms ErdosStraus.SquarePeriod.tableDvdIffNormOfCoprime\n"
         "#print axioms ErdosStraus.SquarePeriod.unitRootChoice\n"
+        "#print axioms ErdosStraus.SquarePeriod.fixedFactorIff\n"
+        "#print axioms ErdosStraus.SquarePeriod.fromFixedFactorPair\n"
+        "#print axioms ErdosStraus.SquarePeriod.liftPrefixRoot\n"
+        "#print axioms ErdosStraus.SquarePeriod.fixedBlockIffTerminal\n"
+        "#print axioms ErdosStraus.SquarePeriod.threePrimeColorMatch\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
