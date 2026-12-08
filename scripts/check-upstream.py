@@ -50,6 +50,7 @@ def main():
         "import UpstreamTarget\nimport UpstreamCharacters\n"
         "import FullNorm\nimport NormProjection\nimport NormBudget\nimport ResidueSign\nimport TwoArmSieve\n"
         "import SignBalance\nimport CyclicDivisorBlock\nimport DivisorFiber\nimport SingletonGluing\n"
+        "import SquarePeriod\n"
         # Preserve the source's binder name even when its proof is unused in the body.
         "set_option linter.unusedVariables false in\n"
         f"private def PinnedStatement : Prop := ∀ {match['binders']},\n{match['body']}\n"
@@ -94,6 +95,13 @@ def main():
         "#print axioms ErdosStraus.PeriodLift.fromPeriod\n"
         "#print axioms ErdosStraus.PeriodLift.fromComplementaryPeriod\n"
         "#print axioms ErdosStraus.PeriodLift.complementaryHeight\n"
+        "#print axioms ErdosStraus.SquarePeriod.productDvdIff\n"
+        "#print axioms ErdosStraus.SquarePeriod.squareDvdIff\n"
+        "#print axioms ErdosStraus.SquarePeriod.decompositionIff\n"
+        "#print axioms ErdosStraus.SquarePeriod.fromSquare\n"
+        "#print axioms ErdosStraus.SquarePeriod.factorIdentity\n"
+        "#print axioms ErdosStraus.SquarePeriod.complementaryFactor\n"
+        "#print axioms ErdosStraus.SquarePeriod.fromNormDivisor\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
