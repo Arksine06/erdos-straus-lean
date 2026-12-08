@@ -1,4 +1,6 @@
 import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.Data.Nat.ModEq
+import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -171,5 +173,89 @@ theorem fromTableQuotient {p m s Q R j v f : ℕ} (hp : 0 < p)
   have first : 96*(s*m*v) = p + Q*R*j := by rw [step]; ring
   simpa only [mul_assoc] using
     (decompositionIff (z := 3*p*s*(f/j)*v) hp arm first).mpr (by ring)
+
+/-- Eliminating the square part of a table identifies the difference from
+the new norm as an explicit multiple of the proposed divisor. -/
+theorem normTransfer {p m s b E t h : ℕ} (square : b*s = E^2)
+    (period : h+1 = 96*m*E*t) :
+    (12*b*t^2)*(p+768*m^2*s) = (12*b*p*t^2+1) + h*(h+2) := by
+  calc
+    _ = 12*b*p*t^2 + 9216*m^2*(b*s)*t^2 := by ring
+    _ = 12*b*p*t^2 + (96*m*E*t)^2 := by rw [square]; ring
+    _ = _ := by rw [← period]; ring
+
+/-- A norm divisor belongs to the original table exactly when the sum of
+the two norm factors plus two is divisible by the full scaled modulus.
+The equivalence keeps shared prime powers of the divisor and the outer modulus. -/
+theorem tableDvdIffNormPair {p m s b E t h Q A : ℕ}
+    (square : b*s = E^2) (period : h+1 = 96*m*E*t)
+    (table : Q*A = p+768*m^2*s) (scalePos : 0 < 12*b*t^2*Q) :
+    h ∣ A ↔ ∃ j, h*j = 12*b*p*t^2+1 ∧ 12*b*t^2*Q ∣ j+h+2 := by
+  have transfer := normTransfer (p := p) square period
+  rw [← table, ← mul_assoc] at transfer
+  have hpos : 0 < h := by
+    rw [show 96*m*E*t = 96*(m*E*t) by ring] at period
+    omega
+  constructor
+  · rintro ⟨k, hk⟩
+    have full : h ∣ (12*b*t^2*Q)*A :=
+      (show h ∣ A from ⟨k, hk⟩).trans (Nat.dvd_mul_left _ _)
+    rw [transfer] at full
+    obtain ⟨j, hj⟩ := (Nat.dvd_add_iff_left (Nat.dvd_mul_right h (h+2))).mpr full
+    refine ⟨j, hj.symm, k, ?_⟩
+    apply Nat.eq_of_mul_eq_mul_left hpos
+    calc
+      h*(j+h+2) = (12*b*p*t^2+1)+h*(h+2) := by rw [hj]; ring
+      _ = _ := by rw [← transfer, hk]; ring
+  · rintro ⟨j, hj, k, hk⟩
+    refine ⟨k, Nat.eq_of_mul_eq_mul_left scalePos ?_⟩
+    calc
+      (12*b*t^2*Q)*A = h*(j+h+2) := by rw [transfer, ← hj]; ring
+      _ = _ := by rw [hk]; ring
+
+/-- Coprimality with the outer table modulus alone suffices to test an
+actual table divisor against the norm without a second congruence. -/
+theorem tableDvdIffNormOfCoprime {p m s b E t h Q A : ℕ}
+    (square : b*s = E^2) (period : h+1 = 96*m*E*t)
+    (table : Q*A = p+768*m^2*s) (unit : h.Coprime Q) :
+    h ∣ A ↔ h ∣ 12*b*p*t^2+1 := by
+  have scalar : 12*b*t^2 ∣ (h+1)^2 := by
+    refine ⟨768*m^2*s, ?_⟩
+    rw [period, show 12*b*t^2*(768*m^2*s) = 9216*m^2*(b*s)*t^2 by ring, square]
+    ring
+  have adjacent : h.Coprime (h+1) := Nat.coprime_self_add_right.mpr (by simp)
+  have scalarUnit := (adjacent.pow_right 2).of_dvd_right scalar
+  have transfer := normTransfer (p := p) square period
+  rw [← table] at transfer
+  calc
+    h ∣ A ↔ h ∣ Q*A := ⟨fun hit => hit.trans (Nat.dvd_mul_left _ _),
+      unit.dvd_of_dvd_mul_left⟩
+    _ ↔ h ∣ (12*b*t^2)*(Q*A) := ⟨fun hit => hit.trans (Nat.dvd_mul_left _ _),
+      scalarUnit.dvd_of_dvd_mul_left⟩
+    _ ↔ _ := by rw [transfer]; exact (Nat.dvd_add_iff_left (Nat.dvd_mul_right h (h+2))).symm
+
+/-- One of the four square roots of one modulo 2783 always makes the
+candidate divisor coprime to the outer modulus throughout the chosen class. -/
+theorem unitRootChoice (x : ℕ) :
+    ∃ w : ℕ, w^2 ≡ 1 [MOD 2783] ∧
+      ∀ h : ℕ, h+1 ≡ w*x [MOD 2783] → h.Coprime 2783 := by
+  have choose (w : ℕ) (root : w^2 ≡ 1 [MOD 2783])
+      (at11 : w*x % 11 ≠ 1) (at23 : w*x % 23 ≠ 1) :
+      w^2 ≡ 1 [MOD 2783] ∧ ∀ h : ℕ, h+1 ≡ w*x [MOD 2783] → h.Coprime 2783 := by
+    refine ⟨root, ?_⟩
+    intro h compatible
+    have h11 := compatible.of_dvd (by decide : 11 ∣ 2783)
+    have h23 := compatible.of_dvd (by decide : 23 ∣ 2783)
+    change (h+1)%11 = w*x%11 at h11
+    change (h+1)%23 = w*x%23 at h23
+    have p11 : Nat.Prime 11 := by decide
+    have p23 : Nat.Prime 23 := by decide
+    exact (p11.coprime_pow_of_not_dvd (m := 2) (by omega)).mul_right
+      (p23.coprime_iff_not_dvd.mpr (by omega)).symm
+  by_cases h11 : x%11 = 1 <;> by_cases h23 : x%23 = 1
+  · exact ⟨2782, choose 2782 (by decide) (by omega) (by omega)⟩
+  · exact ⟨967, choose 967 (by decide) (by omega) (by omega)⟩
+  · exact ⟨1816, choose 1816 (by decide) (by omega) (by omega)⟩
+  · exact ⟨1, choose 1 (by decide) (by simpa using h11) (by simpa using h23)⟩
 
 end ErdosStraus.SquarePeriod

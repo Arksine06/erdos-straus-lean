@@ -105,6 +105,10 @@ def main():
         "#print axioms ErdosStraus.SquarePeriod.tableSum\n"
         "#print axioms ErdosStraus.SquarePeriod.tableDvdIff\n"
         "#print axioms ErdosStraus.SquarePeriod.fromTableQuotient\n"
+        "#print axioms ErdosStraus.SquarePeriod.normTransfer\n"
+        "#print axioms ErdosStraus.SquarePeriod.tableDvdIffNormPair\n"
+        "#print axioms ErdosStraus.SquarePeriod.tableDvdIffNormOfCoprime\n"
+        "#print axioms ErdosStraus.SquarePeriod.unitRootChoice\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
