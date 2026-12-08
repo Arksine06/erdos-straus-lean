@@ -114,6 +114,8 @@ def main():
         "#print axioms ErdosStraus.SquarePeriod.liftPrefixRoot\n"
         "#print axioms ErdosStraus.SquarePeriod.fixedBlockIffTerminal\n"
         "#print axioms ErdosStraus.SquarePeriod.threePrimeColorMatch\n"
+        "#print axioms ErdosStraus.SquarePeriod.boundedExponentHit\n"
+        "#print axioms ErdosStraus.SquarePeriod.squareQuotientPowerHit\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )

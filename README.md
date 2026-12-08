@@ -43,6 +43,8 @@ After building, run `python scripts/check-upstream.py` with Python 3.11 or later
 | [SquarePeriod, fixed complementary factor](SquarePeriod.lean) | For positive `p,w` with `p+QK=96sDB`, a table divisor `h` with `QKh=p+768s(Dw)²` and `96sDw ∣ h+1` exists exactly when `B=wv` and `v+8Dw=QKt` for some natural `v,t`. The pair gives the three positive denominators `24sDwv, 24psDwt, 3pstv`. |
 | [SquarePeriod, adaptive prime choice](SquarePeriod.lean) | The two-color choice uses at most three points from two pools. If the prefix `Qa` divides `p+768sD²`, multiplying `D` by a square root of one modulo `Qa` preserves this divisibility. When `gcd(Qa,b)=1` and `v ≡ 1 (mod Qa)`, full divisibility at `Qab` is equivalent to divisibility at `b` alone. |
 
+For exact power selection, suppose the order of a group element $g^2$ is a positive integer $h$ and $z$ is coprime to $h$. For any starting exponent $r$ and target exponent $t$, the module SquarePeriod proves that some $0\le j<h$ satisfies $(g^2)^r(g^z)^{2j}=(g^2)^t$. If $v^{h-1}$ divides $N$, the same $j$ gives an actual divisor $v^j$ of $N$. The field and prime selection hypotheses come from the separate arithmetic argument.
+
 The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
 
 The gluing theorems construct denominators once the hypotheses hold for the chosen input. Establishing that every input admits the required factors is the open existence step.
