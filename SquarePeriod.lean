@@ -135,4 +135,41 @@ theorem fromNormDivisor {l p t h : ℕ} (hl : 0 < l) (hp : 0 < p) (ht : 0 < t)
   simpa only [mul_assoc] using
     (decompositionIff (z := 3*p*l*t*v) hp arm first).mpr (by ring)
 
+/-- Keeping the same table and its two quotient equations fixes the sum
+of the complementary factor and the shift exactly. -/
+theorem tableSum {p m s Q R C j v f : ℕ} (hp : 0 < p)
+    (table : p + 768*m^2*s = Q*R*C) (step : p + Q*R*j = 96*m*s*v)
+    (period : v + 8*m = Q*R*f) : C+j = 96*m*s*f := by
+  have hQR : 0 < Q*R := Nat.pos_of_mul_pos_right
+    (show 0 < Q*R*C by rw [← table]; positivity)
+  apply Nat.eq_of_mul_eq_mul_left hQR
+  calc
+    Q*R*(C+j) = (p + Q*R*j) + 768*m^2*s := by rw [mul_add, ← table]; ring
+    _ = (96*m*s)*(v + 8*m) := by rw [step]; ring
+    _ = Q*R*(96*m*s*f) := by rw [period]; ring
+
+/-- A shift coprime to the scale divides the table cofactor precisely
+when it divides the quotient in the period equation. -/
+theorem tableDvdIff {p m s Q R C j v f : ℕ} (hp : 0 < p)
+    (table : p + 768*m^2*s = Q*R*C) (step : p + Q*R*j = 96*m*s*v)
+    (period : v + 8*m = Q*R*f) (unit : j.Coprime (96*m*s)) : j ∣ C ↔ j ∣ f := by
+  calc
+    j ∣ C ↔ j ∣ C+j := Nat.dvd_add_iff_left (dvd_refl j)
+    _ ↔ j ∣ (96*m*s)*f := by rw [tableSum hp table step period]
+    _ ↔ j ∣ f := ⟨unit.dvd_of_dvd_mul_left, fun h => h.trans (Nat.dvd_mul_left _ _)⟩
+
+/-- Divisibility in the second quotient yields the three denominators
+with the exact parameter `f/j`. This direction needs no coprimality. -/
+theorem fromTableQuotient {p m s Q R j v f : ℕ} (hp : 0 < p)
+    (step : p + Q*R*j = 96*m*s*v) (period : v + 8*m = Q*R*f) (hit : j ∣ f) :
+    Decomposition p (24*s*m*v) (24*p*s*m*(f/j)) (3*p*s*(f/j)*v) := by
+  have arm : s*m*v + 8*(s*m^2) = (Q*R*j)*(s*m*(f/j)) := by
+    calc
+      _ = s*m*(v + 8*m) := by ring
+      _ = s*m*(Q*R*(j*(f/j))) := by rw [period, Nat.mul_div_cancel_left' hit]
+      _ = _ := by ring
+  have first : 96*(s*m*v) = p + Q*R*j := by rw [step]; ring
+  simpa only [mul_assoc] using
+    (decompositionIff (z := 3*p*s*(f/j)*v) hp arm first).mpr (by ring)
+
 end ErdosStraus.SquarePeriod

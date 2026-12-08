@@ -102,6 +102,9 @@ def main():
         "#print axioms ErdosStraus.SquarePeriod.factorIdentity\n"
         "#print axioms ErdosStraus.SquarePeriod.complementaryFactor\n"
         "#print axioms ErdosStraus.SquarePeriod.fromNormDivisor\n"
+        "#print axioms ErdosStraus.SquarePeriod.tableSum\n"
+        "#print axioms ErdosStraus.SquarePeriod.tableDvdIff\n"
+        "#print axioms ErdosStraus.SquarePeriod.fromTableQuotient\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )
