@@ -73,6 +73,10 @@ def main():
         "#print axioms ErdosStraus.Norm.projectedSquareStrictGain\n"
         "#print axioms ErdosStraus.SignBalance.afterDeletion\n"
         "#print axioms ErdosStraus.SignBalance.numericalMargin\n"
+        "#print axioms ErdosStraus.SignBalance.jointDeletion\n"
+        "#print axioms ErdosStraus.SignBalance.recovered_nonneg\n"
+        "#print axioms ErdosStraus.SignBalance.exactRecovery\n"
+        "#print axioms ErdosStraus.SignBalance.sumRecordBudget\n"
         "#print axioms ErdosStraus.DivisorBlock.enlargeStabilizer\n"
         "#print axioms ErdosStraus.DivisorBlock.enlargeByQuotientOrder\n"
         "#print axioms ErdosStraus.DivisorBlock.targetRepresented\n"
@@ -89,6 +93,7 @@ def main():
         "#print axioms ErdosStraus.PeriodLift.armProducts\n"
         "#print axioms ErdosStraus.PeriodLift.fromPeriod\n"
         "#print axioms ErdosStraus.PeriodLift.fromComplementaryPeriod\n"
+        "#print axioms ErdosStraus.PeriodLift.complementaryHeight\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )

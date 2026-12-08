@@ -145,13 +145,10 @@ theorem fromPeriod {p n j Q t : ℕ} (hp : 0 < p) (hn : 0 < n) (hj : 0 < j) (ht 
     _ = (p + Q) * (y * z) := by rw [show 4 * x = p + Q from step]
     _ = _ := by rw [add_mul, split]; ring
 
-/-- A positive input and a complementary factor h with h+1 = 96 n t
-already force the positive first denominator. Taking Q = 2783 k gives
-the enlarged-modulus construction at the original input. -/
-theorem fromComplementaryPeriod {p n Q h t : ℕ} (hp : 0 < p)
+/-- The original input and the modulus sum to a positive multiple of 96 n. -/
+theorem complementaryStep {p n Q h t : ℕ} (hp : 0 < p)
     (factor : p + 768 * n = Q * h) (period : h + 1 = 96 * n * t) :
-    ∃ j : ℕ, j + 8 = Q * t ∧
-      Decomposition p (24 * n * j) (24 * p * n * t) (3 * p * n * j * t) := by
+    ∃ j : ℕ, 0 < j ∧ j + 8 = Q * t ∧ 96 * n * j = p + Q := by
   have scaled : p + Q + 768 * n = 96 * n * (Q * t) := by
     calc
       _ = Q * h + Q := by omega
@@ -167,12 +164,36 @@ theorem fromComplementaryPeriod {p n Q h t : ℕ} (hp : 0 < p)
   have lift : j + 8 = Q * t := by dsimp [j]; omega
   have expand : 96 * n * (j + 8) = 96 * n * j + 768 * n := by ring
   rw [← lift, expand] at scaled
+  exact ⟨j, positiveJ, lift, by omega⟩
+
+/-- A positive input and a complementary factor h with h+1 = 96 n t
+already force the positive first denominator. Taking Q = 2783 k gives
+the enlarged-modulus construction at the original input. -/
+theorem fromComplementaryPeriod {p n Q h t : ℕ} (hp : 0 < p)
+    (factor : p + 768 * n = Q * h) (period : h + 1 = 96 * n * t) :
+    ∃ j : ℕ, j + 8 = Q * t ∧
+      Decomposition p (24 * n * j) (24 * p * n * t) (3 * p * n * j * t) := by
+  obtain ⟨j, positiveJ, lift, multiple⟩ := complementaryStep hp factor period
   have step : 4 * (24 * n * j) = p + Q := by
     calc
       _ = 96 * n * j := by ring
-      _ = _ := by omega
+      _ = _ := multiple
   have hn : 0 < n := Nat.pos_of_ne_zero (by rintro rfl; simp at period)
   have ht : 0 < t := Nat.pos_of_ne_zero (by rintro rfl; simp at period)
   exact ⟨j, lift, fromPeriod hp hn positiveJ ht step lift⟩
+
+/-- Each successful table index divides p+2783k, and its complementary
+factor k is at most the available integer divided by the minimum hit. -/
+theorem complementaryHeight {p n k h t : ℕ} (hp : 0 < p)
+    (factor : p + 768 * n = 2783 * k * h) (period : h + 1 = 96 * n * t) :
+    96 * n ∣ p + 2783 * k ∧
+      k * (96 * n - 1) ≤ (p + 768 * n) / 2783 := by
+  obtain ⟨j, _, _, multiple⟩ := complementaryStep hp factor period
+  refine ⟨⟨j, multiple.symm⟩, ?_⟩
+  have ht : 1 ≤ t := Nat.pos_of_ne_zero (by rintro rfl; simp at period)
+  have small := Nat.mul_le_mul_left (96 * n) ht
+  have lower : 96 * n - 1 ≤ h := by omega
+  rw [factor, Nat.mul_assoc, Nat.mul_div_cancel_left _ (by decide)]
+  exact Nat.mul_le_mul_left k lower
 
 end ErdosStraus.PeriodLift
