@@ -116,6 +116,12 @@ def main():
         "#print axioms ErdosStraus.SquarePeriod.threePrimeColorMatch\n"
         "#print axioms ErdosStraus.SquarePeriod.boundedExponentHit\n"
         "#print axioms ErdosStraus.SquarePeriod.squareQuotientPowerHit\n"
+        "#print axioms ErdosStraus.SquarePeriod.sharedDivisorTerminalSpacing\n"
+        "#print axioms ErdosStraus.SquarePeriod.negativeCofactorPrime\n"
+        "#print axioms ErdosStraus.SquarePeriod.terminalCofactorHeight\n"
+        "#print axioms ErdosStraus.SquarePeriod.oddCardIffFixedMem\n"
+        "#print axioms ErdosStraus.SquarePeriod.uniqueSquareRootOfOddCard\n"
+        "#print axioms ErdosStraus.SquarePeriod.oddReflectionCardIff\n"
         "#print axioms ErdosStraus.Residue.targetTablesIffHom\n"
         "#print axioms ErdosStraus.TwoArm.productModelLoss\n"
     )

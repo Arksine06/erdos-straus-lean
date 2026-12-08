@@ -45,6 +45,10 @@ After building, run `python scripts/check-upstream.py` with Python 3.11 or later
 
 For exact power selection, suppose the order of a group element $g^2$ is a positive integer $h$ and $z$ is coprime to $h$. For any starting exponent $r$ and target exponent $t$, the module SquarePeriod proves that some $0\le j<h$ satisfies $(g^2)^r(g^z)^{2j}=(g^2)^t$. If $v^{h-1}$ divides $N$, the same $j$ gives an actual divisor $v^j$ of $N$. The field and prime selection hypotheses come from the separate arithmetic argument.
 
+The module SquarePeriod also checks three constraints on terminal divisors. A common divisor of two shifts $p+A b_1$ and $p+A b_2$, with $A>0$ and $b_1<b_2$, divides their positive difference $A(b_2-b_1)$. If a multiplicative function takes values $\pm1$ at every prime dividing $C>0$ and has value $-1$ at $C$, some actual prime $r\mid C$ has value $-1$ and leaves a cofactor $C/r$ of value $+1$. Finally, for $0<x\le N$, $0\le y\le N$, and positive $P,r$, divisibility of either $Pxr+Hy$ or $Px+Hyr$ by $b$ implies $b\le (P+H)Nr$ for every natural $H$. These statements give necessary bounds and a sign-correcting prime. Exact divisibility by a prescribed terminal remains open.
+
+For a finite set preserved by an involution whose only possible fixed point is $g$, the set has odd cardinality exactly when it contains $g$. In a group of odd cardinality every element has a unique square root. Consequently, in an abelian group of odd cardinality, a finite set preserved by $x\mapsto g^2/x$ contains $g$ exactly when the number of distinct elements of the set is odd. Applying this criterion to residues requires a proof that the set of distinct attainable residues has odd size.
+
 The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
 
 The gluing theorems construct denominators once the hypotheses hold for the chosen input. Establishing that every input admits the required factors is the open existence step.

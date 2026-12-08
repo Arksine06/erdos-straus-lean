@@ -1,7 +1,9 @@
 import Mathlib.Data.Nat.GCD.Basic
+import Mathlib.Data.Nat.Factors
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.GroupTheory.OrderOfElement
+import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -370,5 +372,112 @@ theorem squareQuotientPowerHit {G : Type*} [Group G] (g : G) {h z v N : ℕ}
   calc
     _ = (g^2)^(r+z*j) := by rw [step, pow_add]
     _ = (g^2)^t := pow_eq_pow_iff_modEq.mpr (period ▸ hit)
+
+/-- A common divisor of two distinct terminals divides their spacing.
+Consequently, a divisor larger than the full interval cannot recur. -/
+theorem sharedDivisorTerminalSpacing {p A M b₁ b₂ Y : ℕ} (aPos : 0 < A)
+    (ordered : b₁ < b₂) (within : b₂ ≤ Y)
+    (first : M ∣ p + A*b₁) (second : M ∣ p + A*b₂) :
+    M ∣ A*(b₂-b₁) ∧ M ≤ A*(b₂-b₁) ∧ A*(b₂-b₁) ≤ A*Y := by
+  have spacing := Nat.dvd_sub second first
+  rw [Nat.add_sub_add_left, ← Nat.mul_sub] at spacing
+  exact ⟨spacing, Nat.le_of_dvd (Nat.mul_pos aPos (Nat.sub_pos_of_lt ordered)) spacing,
+    Nat.mul_le_mul_left _ ((Nat.sub_le _ _).trans within)⟩
+
+/-- Removing one actual prime with negative sign leaves a cofactor of
+positive sign. The two-valued assumption is needed only at primes of C. -/
+theorem negativeCofactorPrime (χ : ℕ →* ℤ) {C : ℕ} (positive : 0 < C)
+    (signs : ∀ r, r.Prime → r ∣ C → χ r = 1 ∨ χ r = -1) (negative : χ C = -1) :
+    ∃ r, r.Prime ∧ r ∣ C ∧ χ r = -1 ∧ χ (C/r) = 1 := by
+  have allOnes (l : List ℕ) (h : ∀ r ∈ l, χ r = 1) : χ l.prod = 1 := by
+    induction l with
+    | nil => simp
+    | cons a l ih =>
+      rw [List.prod_cons, map_mul, h a (by simp), one_mul]
+      exact ih fun r hr => h r (by simp [hr])
+  have existsNegative : ∃ r ∈ C.primeFactorsList, χ r = -1 := by
+    by_contra none
+    have all : ∀ r ∈ C.primeFactorsList, χ r = 1 := by
+      intro r hr
+      obtain ⟨prime, divides⟩ := (Nat.mem_primeFactorsList positive.ne').mp hr
+      exact (signs r prime divides).resolve_right (fun e => none ⟨r, hr, e⟩)
+    have one := allOnes _ all
+    rw [Nat.prod_primeFactorsList positive.ne', negative] at one
+    contradiction
+  obtain ⟨r, hr, sign⟩ := existsNegative
+  obtain ⟨prime, divides⟩ := (Nat.mem_primeFactorsList positive.ne').mp hr
+  refine ⟨r, prime, divides, sign, ?_⟩
+  have split := congrArg χ (Nat.mul_div_cancel' divides)
+  rw [map_mul, sign, negative, neg_one_mul] at split
+  omega
+
+/-- Either orientation of the single residual factor gives the same
+necessary height bound. Take N to be the maximum of the two cleared powers. -/
+theorem terminalCofactorHeight {b P H x y N r : ℕ}
+    (pPos : 0 < P) (xPos : 0 < x) (rPos : 0 < r) (xBound : x ≤ N) (yBound : y ≤ N)
+    (hit : b ∣ P*x*r+H*y ∨ b ∣ P*x+H*y*r) : b ≤ (P+H)*N*r := by
+  have extend (k : ℕ) : k*N ≤ k*N*r := by
+    calc k*N = k*N*1 := by simp
+         _ ≤ k*N*r := Nat.mul_le_mul_left _ rPos
+  rcases hit with left | right
+  · calc
+      b ≤ P*x*r+H*y := Nat.le_of_dvd (by positivity) left
+      _ ≤ P*N*r+H*N*r := Nat.add_le_add
+        (Nat.mul_le_mul_right r (Nat.mul_le_mul_left P xBound))
+        ((Nat.mul_le_mul_left H yBound).trans (extend H))
+      _ = _ := by ring
+  · calc
+      b ≤ P*x+H*y*r := Nat.le_of_dvd (by positivity) right
+      _ ≤ P*N*r+H*N*r := Nat.add_le_add
+        ((Nat.mul_le_mul_left P xBound).trans (extend P))
+        (Nat.mul_le_mul_right r (Nat.mul_le_mul_left H yBound))
+      _ = _ := by ring
+
+/-- A stable finite set has odd size exactly when it contains its only
+possible fixed point. The hypotheses are needed only on the set. -/
+theorem oddCardIffFixedMem {α : Type*} (s : Finset α) (f : α → α) (g : α)
+    (stable : ∀ x ∈ s, f x ∈ s) (invol : ∀ x ∈ s, f (f x) = x)
+    (fixed : ∀ x ∈ s, f x = x ↔ x = g) : Odd s.card ↔ g ∈ s := by
+  classical
+  let F : Function.End s := fun x => ⟨f x, stable x x.property⟩
+  have paired : F ^ (2^1) = 1 := by
+    funext x
+    exact Subtype.ext (invol x x.property)
+  have parity := Equiv.Perm.card_fixedPoints_modEq (p := 2) (n := 1) paired
+  rw [Fintype.card_coe] at parity
+  have value (x : F.fixedPoints) : (x.val : α) = g :=
+    (fixed x.val x.val.property).mp (congrArg Subtype.val x.property)
+  by_cases hg : g ∈ s
+  · let : Unique F.fixedPoints := {
+      default := ⟨⟨g, hg⟩, Subtype.ext ((fixed g hg).mpr rfl)⟩
+      uniq := fun x => Subtype.ext (Subtype.ext (value x)) }
+    rw [Fintype.card_unique] at parity
+    simpa [hg, Nat.odd_iff] using (show s.card % 2 = 1 from parity)
+  · let : IsEmpty F.fixedPoints := ⟨fun x => hg (value x ▸ x.val.property)⟩
+    rw [Fintype.card_eq_zero] at parity
+    have even : s.card % 2 = 0 := parity
+    simp [hg, Nat.odd_iff, even]
+
+/-- In a group of odd cardinality, squaring is a bijection, including on a
+finite subgroup regarded as a group in its own right. -/
+theorem uniqueSquareRootOfOddCard {G : Type*} [Group G] (odd : Odd (Nat.card G)) (t : G) :
+    ∃! x : G, x^2 = t := by
+  let e : G ≃ G := powCoprime (Nat.coprime_two_right.mpr odd)
+  exact ⟨e.symm t, e.apply_symm_apply t,
+    fun x h => e.injective (h.trans (e.apply_symm_apply t).symm)⟩
+
+/-- Distinct residues paired by reflection about g have odd total count
+precisely when the target g itself is attained. -/
+theorem oddReflectionCardIff {G : Type*} [CommGroup G] (odd : Odd (Nat.card G))
+    (s : Finset G) (g : G) (stable : ∀ x ∈ s, g^2/x ∈ s) :
+    Odd s.card ↔ g ∈ s := by
+  apply oddCardIffFixedMem s (fun x => g^2/x) g stable (fun x _ => div_div_cancel _ x)
+  intro x _
+  constructor
+  · intro fixed
+    have same : g^2 = x^2 := by simpa [pow_two] using congrArg (fun y => y*x) fixed
+    exact (powCoprime (G := G) (Nat.coprime_two_right.mpr odd)).injective same.symm
+  · rintro rfl
+    simp [pow_two]
 
 end ErdosStraus.SquarePeriod
