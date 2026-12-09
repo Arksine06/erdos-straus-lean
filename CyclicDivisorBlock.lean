@@ -62,3 +62,110 @@ theorem targetRepresented {q t : G} {v o : ℕ} {rest : Set G} {J : Subgroup G}
   simpa only [smul_eq_mul, mul_one] using act
 
 end ErdosStraus.DivisorBlock
+
+namespace ErdosStraus.DivisorBlock
+
+open scoped Pointwise
+
+variable {G : Type*} [CommGroup G] [DecidableEq G]
+
+/-- Products of subsequences, with one list entry per available occurrence. -/
+def subproducts : List G → Finset G
+  | [] => {1}
+  | g :: tail => subproducts tail ∪ g • subproducts tail
+
+/-- A period of the current set persists on adjoining another occurrence. -/
+theorem periodPersists {s : Finset G} {a g : G} (period : g • s = s) :
+    g • (s ∪ a • s) = s ∪ a • s := by
+  rw [Finset.smul_finset_union, smul_comm g a s, period]
+
+/-- Taking residue classes commutes with taking all the bounded products. -/
+theorem imageSubproducts {K : Type*} [CommGroup K] [DecidableEq K]
+    (f : G →* K) (steps : List G) :
+    (subproducts steps).image f = subproducts (steps.map f) := by
+  induction steps with
+  | nil => simp [subproducts]
+  | cons a tail ih =>
+    simp only [List.map_cons, subproducts, Finset.image_union, Finset.image_smul_distrib, ih]
+
+/-- Mark any steps that fail to stabilize the final set. Each marked
+occurrence gives at least one new residue, including repeated steps. -/
+theorem countMovingSteps (steps : List G) (mark : G → Bool)
+    (moves : ∀ g, mark g = true → g • subproducts steps ≠ subproducts steps) :
+    steps.countP mark + 1 ≤ (subproducts steps).card := by
+  induction steps with
+  | nil => simp [subproducts]
+  | cons a tail ih =>
+    have tailMoves (g) (marked : mark g = true) :
+        g • subproducts tail ≠ subproducts tail :=
+      fun period => moves g marked (periodPersists period)
+    have previous := ih tailMoves
+    have contained : subproducts tail ⊆ subproducts (a :: tail) := Finset.subset_union_left
+    by_cases marked : mark a = true
+    · have strict : subproducts tail ⊂ subproducts (a :: tail) := by
+        refine Finset.ssubset_iff_subset_ne.mpr ⟨contained, ?_⟩
+        intro equal
+        have inside : a • subproducts tail ⊆ subproducts tail := by
+          calc a • subproducts tail ⊆ subproducts (a :: tail) := Finset.subset_union_right
+               _ = subproducts tail := equal.symm
+        exact tailMoves a marked (Finset.eq_of_subset_of_card_le inside
+          (Finset.card_smul_finset a (subproducts tail)).ge)
+      have growth := Finset.card_lt_card strict
+      rw [List.countP_cons_of_pos marked]
+      omega
+    · simpa [List.countP_cons_of_neg marked] using previous.trans (Finset.card_le_card contained)
+
+/-- In an aperiodic finite quotient of size k, a missing target permits
+at most k - 2 nonidentity occurrences in the full list of factors. -/
+theorem missingTargetStepBound [Fintype G] (steps : List G) {t : G}
+    (aperiodic : ∀ g : G, g ≠ 1 → g • subproducts steps ≠ subproducts steps)
+    (missing : t ∉ subproducts steps) :
+    steps.countP (fun g => decide (g ≠ 1)) + 2 ≤ Fintype.card G := by
+  have growth := countMovingSteps steps (fun g => decide (g ≠ 1))
+    (fun g test => aperiodic g (of_decide_eq_true test))
+  have bound := Finset.card_lt_univ_of_notMem missing
+  omega
+
+/-- For the original product set, use its own stabilizer. Missing any one
+target bounds the number of occurrences outside it by the index minus two. -/
+theorem missingTargetStabilizerBound [Finite G] (steps : List G) {t : G}
+    (missing : t ∉ subproducts steps) :
+    steps.countP (fun g => decide (g • subproducts steps ≠ subproducts steps)) + 2 ≤
+      Nat.card (G ⧸ MulAction.stabilizer G (subproducts steps : Set G)) := by
+  classical
+  let s : Set G := subproducts steps
+  let J := MulAction.stabilizer G s
+  let Q := G ⧸ J
+  let f : G →* Q := QuotientGroup.mk' J
+  let : Fintype Q := Fintype.ofFinite Q
+  have image : (subproducts (steps.map f) : Set Q) = f '' s := by
+    rw [← imageSubproducts, Finset.coe_image]
+  have noPeriods (g : Q) (hg : g ≠ 1) :
+      g • subproducts (steps.map f) ≠ subproducts (steps.map f) := by
+    intro fixed
+    have h : g ∈ MulAction.stabilizer Q (f '' s) := by
+      rw [← image, MulAction.stabilizer_coe_finset]
+      exact MulAction.mem_stabilizer_iff.mpr fixed
+    have trivial : MulAction.stabilizer Q (f '' s) = ⊥ :=
+      MulAction.stabilizer_image_coe_quotient s
+    rw [trivial] at h
+    exact hg h
+  have absent : f t ∉ subproducts (steps.map f) := by
+    intro ht
+    have h : t ∈ f ⁻¹' (f '' s) := image ▸ ht
+    have full : f ⁻¹' (f '' s) = s :=
+      (QuotientGroup.preimage_image_coe J s).trans (MulAction.stabilizer_mul_self s)
+    rw [full] at h
+    exact missing h
+  have bound := missingTargetStepBound (steps.map f) noPeriods absent
+  have translate (g : G) : f g = 1 ↔ g • subproducts steps = subproducts steps := by
+    change (g : G ⧸ J) = 1 ↔ _
+    rw [QuotientGroup.eq_one_iff]
+    change g ∈ MulAction.stabilizer G (subproducts steps : Set G) ↔ _
+    rw [MulAction.stabilizer_coe_finset, MulAction.mem_stabilizer_iff]
+  rw [List.countP_map] at bound
+  change _ ≤ Nat.card Q
+  rw [Nat.card_eq_fintype_card]
+  simpa only [Function.comp_def, ne_eq, translate] using bound
+
+end ErdosStraus.DivisorBlock

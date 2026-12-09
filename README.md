@@ -51,6 +51,8 @@ For a finite set preserved by an involution whose only possible fixed point is $
 
 The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
 
+For a list of factor residues in a finite abelian group, let $S$ consist of all products obtainable by selecting occurrences from the list. If a specified target is missing and $J$ is the stabilizer of $S$, at most $[G:J]-2$ occurrences lie outside $J$. The theorem `missingTargetStabilizerBound` counts repeated entries separately and takes the stabilizer of the original set. It applies directly to the list of prime squares obtained from a factorization.
+
 The gluing theorems construct denominators once the hypotheses hold for the chosen input. Establishing that every input admits the required factors is the open existence step.
 
 ## Contributing
