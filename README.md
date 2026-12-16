@@ -1,60 +1,75 @@
-# Erdos-Straus in Lean
+# Erdős–Straus in Lean 4
 
-This project checks individual lemmas for [Erdős problem 242](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean). The upstream statement asks for three strictly increasing positive denominators for every natural number greater than two. Its proof is open. The local `Decomposition` predicate records positivity and the cleared-denominator identity; the order lemmas below handle the additional condition.
+**Arksine** · Version 0.1.0 · [Citation](CITATION.cff)
 
-## Build
+This library formalizes reductions, sufficient conditions and obstructions for
+[Erdős problem 242](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean#L39-L43).
+The target asks whether every integer $n>2$ admits positive integers
+$x<y<z$ with
 
-Install Lean through [elan](https://lean-lang.org/install/). From the repository root, run `lake exe cache get` to fetch precompiled mathlib dependencies, then `lake build`. The **Check proofs** workflow runs on pushes and pull requests.
+$$
+\frac{4}{n}=\frac{1}{x}+\frac{1}{y}+\frac{1}{z}.
+$$
 
-## Upstream references
+**The universal existence step remains open in this library.** The
+[module guide](MODULES.md) describes all 91 source modules. The companion
+research note is [Short continued fractions in the Erdős–Straus problem](https://github.com/Arksine06/erdos-straus/blob/main/papers/short-witnesses.md).
 
-The reference statement is [`Erdos242.erdos_242` in Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean#L39-L43). The project uses the same [Lean version](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/lean-toolchain) and [mathlib revision](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/lake-manifest.json) as that snapshot. The standard symbols come from [mathlib's Jacobi symbol module](https://github.com/leanprover-community/mathlib4/blob/0df444a360eaa60ab8c11dca51a86af692955474/Mathlib/NumberTheory/LegendreSymbol/JacobiSymbol.lean).
+## Follow one proof route
 
-After building, run `python scripts/check-upstream.py` with Python 3.11 or later. It retrieves the pinned problem, verifies its Git blob and the dependency versions, and passes the complete theorem signature to Lean. Lean checks definitional equality with the project target. Only the type is used. The upstream open proof is omitted.
+1. [UpstreamTarget](UpstreamTarget.lean) proves
+   `orderedTargetIffPrimeBranch`. The target is equivalent to finding a
+   positive decomposition, with no order condition, for every prime
+   $p\equiv1\pmod 4$.
+2. For such a prime, [ShortNegativeFraction](ShortNegativeFraction.lean)
+   gives a sufficient test. Find $2\le q<p$ with Jacobi symbol
+   $(q/p)=-1$ and $q-(p\bmod q)\mid q+1$. The theorem
+   `tripleIffShort` relates this test to a three-entry determinant.
+   The theorem `orderedOfShort` produces ordered denominators from a
+   witness. The hypothesis of `upstreamOfShort` still requires a witness
+   for every prime in the branch.
+3. [ContinuantSign](ContinuantSign.lean) and
+   [PellDivisibility](PellDivisibility.lean) explain the construction.
+   The sign selects one of five divisibility conditions. This criterion
+   appears in [pasky's Theorem 4.5](https://github.com/pasky/erdos-straus/blob/0421c518db074e47580d6bcfcd2d5f2c0c8d274a/DEDEKIND_ES.md#L130-L154)
+   for length-three negative continued fractions. The Lean version uses
+   the identity $mnX=p+n+X$ and permits entries equal to one.
 
-## Checked statements
+The companion note also studies how small a witness can be.
+[SeparationCore](SeparationCore.lean) proves the contradiction in the
+integer system at the end of its separation argument. The declaration
+`ErdosStraus.SeparationCore.exclude` assumes the equations, divisibility
+conditions, size bounds and a Bézout identity. The prime construction
+and the reductions to that system remain paper arguments.
 
-| Module | Statement |
-| --- | --- |
-| [UniversalGlue](UniversalGlue.lean) | A positive decomposition for a divisor gives a positive decomposition for any positive multiple. |
-| [CoverWitness](CoverWitness.lean) | The squares of units modulo 840 have exactly six possible residues. Two classes modulo 629909280 lift to ten specified classes modulo 3149546400. Two of the lifted classes admit explicit positive decompositions for every input. |
-| [ExactGluing](ExactGluing.lean) | If `4*k*b*j = p*s + 1` and `s` divides `b+j`, positive inputs and arms give three explicit positive denominators. The file proves the cross-multiplied identity and all three positivity claims. |
-| [CharacterObstruction](CharacterObstruction.lean) | Both specified progressions have no square root modulo 11 or 23. A given factorization of a nonsquare contains a nonsquare factor. For every input congruent to 14 modulo 23, one of two explicit shifts is divisible by 23 exactly once. |
-| [Jacobi253](Jacobi253.lean) | On the two progressions, the Legendre symbols at 11 and 23 both equal -1. Their product gives Jacobi symbol +1 at 253, even though the input has no square root modulo 253. For every numerator the symbol vanishes exactly on multiples of 11 or 23. |
-| [NormGluing](NormGluing.lean) | Given a first denominator A with 4A = p + h, two divisors of pA whose sum is divisible by h give explicit positive denominators. A separate lemma derives that divisibility from a complementary factor identity and a coprimality hypothesis. |
-| [StrictOrder](StrictOrder.lean) | For a prime congruent to 1 modulo 4, any positive decomposition has pairwise distinct denominators and can be sorted. Scaling preserves strict order. |
-| [EasyOrdered](EasyOrdered.lean) | Explicit ordered witnesses cover all even inputs greater than two and all inputs congruent to 3 modulo 4. |
-| [UpstreamTarget](UpstreamTarget.lean) | The upstream rational statement for all natural inputs greater than two is equivalent to the existence of a positive decomposition for every prime congruent to 1 modulo 4. The latter universal assertion remains open. |
-| [UpstreamCharacters](UpstreamCharacters.lean) | The local symbol at 253 agrees with mathlib's `jacobiSym` for every natural numerator. The two specified progressions have both standard Legendre symbols equal to -1 and the standard Jacobi symbol equal to +1. |
-| [FullNorm](FullNorm.lean) | A divisor of the full integer `p² + 4dc` gives a lattice point. A divisibility check on one coordinate suffices to recover three positive denominators. For `p = 41161` the full integer succeeds even though every divisor in the shorter test fails. |
-| [ResidueSign](ResidueSign.lean) | If all pairs and triples of group elements with the same prescribed product have the same product of labels, those labels define a homomorphism. A defect in multiplicativity gives an explicit collision at that target. |
-| [TwoArmSieve](TwoArmSieve.lean) | The two-coordinate Bonferroni bounds, the pointwise square minorant and its exact loss in a finite independent product model are kernel-checked. The arithmetic asymptotics and the signed lower bound for the real box are separate questions. |
-| [NormProjection](NormProjection.lean) | Divisors covering all units modulo a base can correct the residue of an actual factor of the norm. Both complementary divisors meet the base target. Distinct short multipliers produce different quotient residues modulo any modulus coprime to their common factor. |
-| [NormBudget](NormBudget.lean) | For a divisor pair of `p² + 4N` with `gcd(p,4N) = 1`, some splitting of `N` succeeds exactly when `4` divides `Q+p` and `N` divides `((Q+p)/4)²`. All successful splittings give the same three denominators. Every decomposition for an odd prime whose first two denominators are coprime to the prime recovers such a factor pair. At `p = 1129` and `N = 725` the square test succeeds while every divisor misses the original congruence modulo 2900. |
-| [SignBalance](SignBalance.lean) | Bounds the ratio of the two remaining sign masses after deletion. For balanced marked weights, an exact identity recovers omitted genuine mass. Across a finite set of records, deletion and the resulting sign imbalance cost at most the original imbalance plus twice the larger deletion per record. |
-| [CyclicDivisorBlock](CyclicDivisorBlock.lean) | If the available exponents of a factor cover a full cycle modulo a subgroup that stabilizes the product set, the factor can be added to that subgroup. When the product set contains the identity, each target in the enlarged subgroup has a representation by the original factors. |
-| [DivisorFiber](DivisorFiber.lean) | For independent factor choices in a commutative group, if their ratios to reference factors cover the kernel of a reduction map, products reach every target with the reference reduction. For units modulo an integer, explicit divisibility budgets make each such product a divisor of the original integer. In a prime-order additive digit group, independent three-element menus reach at least `min(p, 1+2r)` digits for `r` menus and cover every digit when `2r ≥ p−1`. |
-| [DivisorFiber, period construction](DivisorFiber.lean) | For positive `p`, a certificate `p+768n = Qh` and `h+1 = 96nt` gives `j = Qt−8 > 0` and three positive denominators `24nj, 24pnt, 3pnjt`. Lean checks the two complementary divisors and both arm quotients. For `Q = 2783k`, it also proves that `96n` divides `p+2783k` and that `k(96n−1) ≤ (p+768n)/2783`. |
-| [SingletonGluing](SingletonGluing.lean) | Given two witnesses for residues `α` and `β`, if the product of their shared factors has square one in the quotient, the factors belonging to exactly one witness form an actual divisor representing `αβ`. For two weighted witness families such a pair exists if the expected number of shared factors with nontrivial square is below one. |
-| [SquarePeriod](SquarePeriod.lean) | For positive `p` with `b+8n = qa` and `96b = p+q`, the denominators `24b, 24pa, z` give a positive decomposition exactly when `nz = 3pab`. Such a `z` exists if `n` divides `a²`. This square test is also necessary when `gcd(n,3pq) = 1`. The module also verifies the two-factor identity `(96lmt−1)(12lvt−1) = 12lpt²+1` under `t(96lmv−p) = v+8m`. |
-| [SquarePeriod, norm divisor](SquarePeriod.lean) | For positive `l,p,t`, a divisor `h` of `12lpt²+1` with `96lt` dividing `h+1` suffices. Its complementary divisor `j` satisfies `12lt ∣ j+1`. With `m=(h+1)/(96lt)` and `v=(j+1)/(12lt)`, there is a positive `q` satisfying `qh=p+768lm²`, and `24lmv, 24plmt, 3pltv` are positive denominators for the same `p`. |
-| [SquarePeriod, table quotients](SquarePeriod.lean) | For positive `p`, the identities `p+768m²s=QRC`, `p+QRj=96msv` and `v+8m=QRf` imply `C+j=96msf`. If `gcd(j,96ms)=1`, then `j ∣ C` is equivalent to `j ∣ f`. Whenever `j ∣ f`, the last two identities alone give positive denominators `24smv, 24psmt, 3pstv` with `t=f/j`. |
-| [SquarePeriod, transfer to a norm](SquarePeriod.lean) | Suppose `bs=E²`, `h+1=96mEt`, `QA=p+768m²s`, and `12bt²Q>0`. Then `h ∣ A` exactly when some complementary factor `j` satisfies `hj=12bpt²+1` and `12bt²Q ∣ j+h+2`. If `gcd(h,Q)=1`, the condition reduces to `h ∣ 12bpt²+1`. For any `x`, one square root `w` of one modulo 2783 ensures every `h` with `h+1 ≡ wx (mod 2783)` is coprime to 2783. |
-| [SquarePeriod, fixed complementary factor](SquarePeriod.lean) | For positive `p,w` with `p+QK=96sDB`, a table divisor `h` with `QKh=p+768s(Dw)²` and `96sDw ∣ h+1` exists exactly when `B=wv` and `v+8Dw=QKt` for some natural `v,t`. The pair gives the three positive denominators `24sDwv, 24psDwt, 3pstv`. |
-| [SquarePeriod, adaptive prime choice](SquarePeriod.lean) | The two-color choice uses at most three points from two pools. If the prefix `Qa` divides `p+768sD²`, multiplying `D` by a square root of one modulo `Qa` preserves this divisibility. When `gcd(Qa,b)=1` and `v ≡ 1 (mod Qa)`, full divisibility at `Qab` is equivalent to divisibility at `b` alone. |
+## Reproduce the checks
 
-For exact power selection, suppose the order of a group element $g^2$ is a positive integer $h$ and $z$ is coprime to $h$. For any starting exponent $r$ and target exponent $t$, the module SquarePeriod proves that some $0\le j<h$ satisfies $(g^2)^r(g^z)^{2j}=(g^2)^t$. If $v^{h-1}$ divides $N$, the same $j$ gives an actual divisor $v^j$ of $N$. The field and prime selection hypotheses come from the separate arithmetic argument.
+Install [elan](https://lean-lang.org/install/) and Python 3.11 or newer.
+Run the following from the repository root with network access.
 
-The module SquarePeriod also checks three constraints on terminal divisors. A common divisor of two shifts $p+A b_1$ and $p+A b_2$, with $A>0$ and $b_1<b_2$, divides their positive difference $A(b_2-b_1)$. If a multiplicative function takes values $\pm1$ at every prime dividing $C>0$ and has value $-1$ at $C$, some actual prime $r\mid C$ has value $-1$ and leaves a cofactor $C/r$ of value $+1$. Finally, for $0<x\le N$, $0\le y\le N$, and positive $P,r$, divisibility of either $Pxr+Hy$ or $Px+Hyr$ by $b$ implies $b\le (P+H)Nr$ for every natural $H$. These statements give necessary bounds and a sign-correcting prime. Exact divisibility by a prescribed terminal remains open.
+```sh
+python scripts/check-language.py
+lake exe cache get
+lake build
+python scripts/check-upstream.py
+```
 
-For a finite set preserved by an involution whose only possible fixed point is $g$, the set has odd cardinality exactly when it contains $g$. In a group of odd cardinality every element has a unique square root. Consequently, in an abelian group of odd cardinality, a finite set preserved by $x\mapsto g^2/x$ contains $g$ exactly when the number of distinct elements of the set is odd. Applying this criterion to residues requires a proof that the set of distinct attainable residues has odd size.
+The [workflow](.github/workflows/check.yml) fetches only the required
+mathlib imports. The project pins Lean 4.33.1 and
+[mathlib](https://github.com/leanprover-community/mathlib4/tree/0df444a360eaa60ab8c11dca51a86af692955474).
+The [upstream check](scripts/check-upstream.py) verifies those pins and
+the Git blob of the referenced problem. It extracts the theorem type,
+omits the upstream proof body and checks the local target by definitional
+equality. It imports all 91 modules and checks axiom reports for 410
+selected declarations, allowing only `propext`, `Classical.choice` and
+`Quot.sound`. These reports cover the listed declarations. They cannot
+validate an informal interpretation of the hypotheses.
 
-The ten-class theorem describes a lifting step. The accompanying decomposition theorem currently certifies two of its children. The six-class theorem classifies unit squares; a full reduction from general inputs would also require the decomposition identities covering the other classes.
+The project uses AI-assisted research and formalization. Please cite
+the relevant source for a mathematical claim and give the Lean
+declaration name when reporting a discrepancy. Contributions and
+discussions are in English.
 
-For a list of factor residues in a finite abelian group, let $S$ consist of all products obtainable by selecting occurrences from the list. If a specified target is missing and $J$ is the stabilizer of $S$, at most $[G:J]-2$ occurrences lie outside $J$. The theorem `missingTargetStabilizerBound` counts repeated entries separately and takes the stabilizer of the original set. It applies directly to the list of prime squares obtained from a factorization.
+## Licensing
 
-The gluing theorems construct denominators once the hypotheses hold for the chosen input. Establishing that every input admits the required factors is the open existence step.
-
-## Contributing
-
-Open an issue to discuss a precise statement, or create a branch and a pull request for a proof. State the hypotheses explicitly and link to a source when a lemma depends on a published result. All repository text, including comments, issues and pull requests, is in English.
+Copyright © 2026 Arksine. The Lean source files, scripts and workflows are distributed under the [MIT License](LICENSE). The original documentation is licensed under [CC BY 4.0](LICENSE-CC-BY-4.0.md). Third-party material retains its original terms.

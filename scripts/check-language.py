@@ -1,4 +1,4 @@
-"""Check tracked paths and UTF-8 project text for Han characters."""
+"""Check Git paths and UTF-8 project text, or a standalone source export."""
 
 import re
 import subprocess
@@ -12,13 +12,26 @@ HAN = re.compile(
 )
 
 
+def paths():
+    if (ROOT / ".git").exists():
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+        return [item.decode("utf-8") for item in tracked.split(b"\0") if item]
+    # A source export may live below an unrelated working tree.
+    return [
+        path.relative_to(ROOT).as_posix()
+        for entry in ROOT.iterdir()
+        if entry.name not in {".lake", "__pycache__"}
+        for path in ([entry] if entry.is_file() else entry.rglob("*"))
+        if path.is_file() and "__pycache__" not in path.parts
+    ]
+
+
 def main():
-    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+    files = paths()
+    if not files:
+        raise SystemExit("No project files to check.")
     errors = []
-    for item in tracked.split(b"\0"):
-        if not item:
-            continue
-        name = item.decode("utf-8")
+    for name in files:
         if HAN.search(name):
             errors.append(f"{name}: path contains Han characters")
         contents = (ROOT / name).read_bytes()
@@ -30,7 +43,7 @@ def main():
                 errors.append(f"{name}:{line_number}: Han characters in project text")
     if errors:
         raise SystemExit("\n".join(errors))
-    print("Tracked paths and project text passed the language check.")
+    print(f"Checked {len(files)} paths and UTF-8 text files for Han characters.")
 
 
 if __name__ == "__main__":
