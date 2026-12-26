@@ -467,6 +467,18 @@ def main():
         "#print axioms ErdosStraus.ShortNegativeFraction.upstreamOfShort\n"
         "#print axioms ErdosStraus.SeparationCore.gap\n"
         "#print axioms ErdosStraus.SeparationCore.exclude\n"
+        "#print axioms ErdosStraus.Oriented.modulus\n"
+        "#print axioms ErdosStraus.Oriented.orientation\n"
+        "#print axioms ErdosStraus.Oriented.forward\n"
+        "#print axioms ErdosStraus.Oriented.ordered\n"
+        "#print axioms ErdosStraus.Oriented.backward\n"
+        "#print axioms ErdosStraus.Oriented.equivalent\n"
+        "#print axioms ErdosStraus.Completion.necessary\n"
+        "#print axioms ErdosStraus.Completion.sufficient\n"
+        "#print axioms ErdosStraus.Completion.criterion\n"
+        "#print axioms ErdosStraus.Completion.stress\n"
+        "#print axioms ErdosStraus.Completion.sharp\n"
+        "#print axioms ErdosStraus.Completion.six\n"
     )
     run = subprocess.run(
         ["lake", "env", "lean", "--stdin"], input=check, cwd=ROOT,

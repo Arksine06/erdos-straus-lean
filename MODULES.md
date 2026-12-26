@@ -16,6 +16,42 @@ The reference statement is [`Erdos242.erdos_242` in Formal Conjectures](https://
 
 After building, run `python scripts/check-upstream.py` with Python 3.11 or later. It retrieves the pinned problem, verifies its Git blob and the dependency versions, and passes the complete theorem signature to Lean. Lean checks definitional equality with the project target. Only the type is used. The upstream open proof is omitted.
 
+## Strict Type II triples in v0.2.0
+
+All names in this section are relative to `ErdosStraus`. The two modules
+give independent proofs and use different equation predicates. Both
+evaluate the fractions in the rationals. `Oriented.Solution` includes
+positivity, nondivisibility and strict order. `Completion.Equation` records
+only the identity. Its hypotheses on the denominators are separate.
+
+* [Oriented](Oriented.lean). Write $D=4w-1$. For positive $u,w$ the row
+  requires $4u<p$, $u\mid w^2$ and $D\mid p+4u$. For squarefree $c$,
+  positive $i$ and $D+1=4w$, `modulus` converts $ci^2\mid w^2$ to
+  $4ci\mid D+1$. Given $4xw=pw+x+u$ and $xw=uz$, `orientation` proves
+  $4u<p\iff w<z$. Theorems `forward` and `ordered` construct a solution
+  and the ordered target from a row. For prime $p$, `backward` recovers
+  a row from each solution and `equivalent` gives a bijection preserving
+  $w$ and $xw=uz$. It asserts the existence of an equivalence, without
+  specifying an executable enumeration.
+* [Completion](Completion.lean). Set $H=4x-p$ and $d=Hw-x$.
+  `Test` requires $p<4x$, $2x\le p$, $0<d\le x$ and $d\mid w^2$.
+  For prime $p$, $p\nmid x$, positive $x,w$ and $w\le z$, `necessary`
+  derives the test and $dz=xw$ from the equation. For prime
+  $p\equiv1\pmod4$ and $w>0$, `sufficient` constructs the unique
+  completion among $z\ge w$ and proves strict order. The theorem
+  `criterion` combines the two directions with the indicated hypotheses.
+  Theorem `sharp` uses only the test, $p>52$ and $w\ge3$.
+  Theorem `six` derives $w\ge3$ and $11x\le3p+9$ from the hypotheses
+  of `necessary` and the six classes $1,121,169,289,361,529$ modulo
+  $840$. Equality for that solution is equivalent to $w=3,d=9$.
+  The declaration `stress` is a separate numerical example at $5374009$.
+
+The selected axiom reports include all twelve named results above.
+Neither the sum over divisors nor the progression of equality examples
+is asserted as a Lean theorem here. See also [HarmonicWindow](HarmonicWindow.lean)
+for the earlier fixed-denominator test and [UnifiedEndpoint](UnifiedEndpoint.lean)
+for the complementary divisor.
+
 ## Checked statements
 
 | Module | Statement |

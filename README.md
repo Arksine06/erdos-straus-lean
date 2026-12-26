@@ -1,6 +1,6 @@
 # Erdős–Straus in Lean 4
 
-**Arksine** · Version 0.1.0 · [Citation](CITATION.cff)
+**Arksine** · Version 0.2.0 · [Citation](CITATION.cff)
 
 This library formalizes reductions, sufficient conditions and obstructions for
 [Erdős problem 242](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean#L39-L43).
@@ -12,8 +12,35 @@ $$
 $$
 
 **The universal existence step remains open in this library.** The
-[module guide](MODULES.md) describes all 91 source modules. The companion
+[module guide](MODULES.md) describes all 93 source modules. The companion
 research note is [Short continued fractions in the Erdős–Straus problem](https://github.com/Arksine06/erdos-straus/blob/main/papers/short-witnesses.md).
+
+## Counting strict Type II triples
+
+Fix a prime $p$. The two larger denominators are $pw<pz$ and the first
+denominator $x$ is positive, smaller than $pw$ and coprime to $p$.
+[Oriented](Oriented.lean) proves a bijection between these solutions and
+positive pairs $(u,w)$ with
+
+$$
+4u<p,\qquad u\mid w^2,\qquad 4w-1\mid p+4u.
+$$
+
+The cutoff selects the smaller multiple. The declaration
+`ErdosStraus.Oriented.equivalent` preserves $w$ and $xw=uz$.
+The two sets may be empty. [Completion](Completion.lean) proves
+$11x\le3p+9$ for each Type II solution when
+$p\bmod840\in\{1,121,169,289,361,529\}$. Its theorem `six` characterizes
+equality for the supplied solution.
+
+The [counting note](https://github.com/Arksine06/erdos-straus/blob/v0.2.0/papers/type-ii.md)
+derives the finite sum and discusses when equality is attained. These
+deductions are outside the two Lean statements. The divisor conditions
+and reconstruction already occur in
+[Mizony and Gardes, §1.3 and equation (4)](https://math.univ-lyon1.fr/~mizony/SurErdos_Straus2.pdf#page=3).
+See also [Elsholtz and Tao, Proposition 2.6](https://arxiv.org/pdf/1107.1010v6#page=14)
+and the [prior-work comparison](https://github.com/Arksine06/erdos-straus/blob/v0.2.0/REFERENCES.md).
+No priority claim is made.
 
 ## Follow one proof route
 
@@ -60,12 +87,14 @@ mathlib imports. The project pins Lean 4.33.1 and
 The [upstream check](scripts/check-upstream.py) verifies those pins and
 the Git blob of the referenced problem. It extracts the theorem type,
 omits the upstream proof body and checks the local target by definitional
-equality. It imports all 91 modules and checks axiom reports for 410
+equality. It imports all 93 modules and checks axiom reports for 422
 selected declarations, allowing only `propext`, `Classical.choice` and
 `Quot.sound`. These reports cover the listed declarations. They cannot
 validate an informal interpretation of the hypotheses.
 
-The project uses AI-assisted research and formalization. Please cite
+AI agents contributed to the ideas, derivations, Lean proofs, writing,
+computations and separate review passes. These checks do not constitute
+human peer review. Please cite
 the relevant source for a mathematical claim and give the Lean
 declaration name when reporting a discrepancy. Contributions and
 discussions are in English.
