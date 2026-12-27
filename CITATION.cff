@@ -4,7 +4,7 @@ type: software
 title: "Erdős–Straus in Lean 4"
 authors:
   - name: "Arksine"
-version: "0.2.0"
+version: "0.3.0"
 repository-code: "https://github.com/Arksine06/erdos-straus-lean"
 keywords:
   - "Erdős–Straus conjecture"

@@ -16,6 +16,31 @@ The reference statement is [`Erdos242.erdos_242` in Formal Conjectures](https://
 
 After building, run `python scripts/check-upstream.py` with Python 3.11 or later. It retrieves the pinned problem, verifies its Git blob and the dependency versions, and passes the complete theorem signature to Lean. Lean checks definitional equality with the project target. Only the type is used. The upstream open proof is omitted.
 
+## Signed sums and common divisors in v0.3.0
+
+Each name below is relative to `ErdosStraus`. The [axiom check](scripts/check-upstream.py) lists 24 declarations in SignedGrowth, six in TernaryParity and six in CommonDivisor, including intermediate lemmas.
+
+### SignedGrowth
+
+For a finite list of nonzero elements of an abelian group, write $P$ for its ordinary subset sums and $S$ for sums with coefficients $0,1,-1$. Repetition is allowed.
+
+- [signed_eq](SignedGrowth.lean#L267) identifies $P-P$ with $S$ for any list. [signed_card](SignedGrowth.lean#L346) gives $2n+1\le |S|$ for a list of length $n$ with nonzero entries if the only period of $S$ is zero.
+- [bounds](SignedGrowth.lean#L272) assumes a finite nontrivial ambient group $G$, an aperiodic $S$, and an initial pair in no common cyclic subgroup, with the remaining entries nonzero. It proves $2n\le |P|$ and $2|P|\le |G|$. Choosing the initial pair in the application and classifying the configurations are steps in the [paper proof](https://github.com/Arksine06/erdos-straus/blob/v0.3.0/papers/signed-sums.md).
+
+### TernaryParity
+
+[zero_iff](TernaryParity.lean#L59) treats any finite index set of additive homomorphisms from a finite abelian group to $\mathbb Z/3$. Every point has an even number of nonzero evaluations precisely when each nonzero map, counted up to sign, occurs an even number of times. The paper applies this with the coordinate maps on a ternary kernel. This classical parity result is related to Ward's repetition theorem as described by [Kurz](https://arxiv.org/abs/2311.01947). The formal proof uses translation and filtering by kernels. The shifted count and the stabilizer calculation are separate paper arguments.
+
+### CommonDivisor
+
+- [scale and restrict](CommonDivisor.lean#L15) use strict positive denominators. Given $m>0$, a solution for $km/p$ exists exactly when one for $k/p$ has all three entries divisible by $m$. This is the elementary scaling step in the [descent example](https://github.com/Arksine06/erdos-straus/blob/v0.3.0/papers/rational-descent.md).
+- [product and spread](CommonDivisor.lean#L41) treat the remaining equation $hyz=N(y+z)$ and a directed exchange that decreases $y$ and increases $z$. [exchange_iff](CommonDivisor.lean#L112) assumes positive coprime $h,N$ and a solution $0<y<z$. Such an exchange with larger sum exists exactly when there are $b<a$ congruent modulo $h$ with $a\mid hy-N$ and $b\mid hz-N$.
+- [injective](CommonDivisor.lean#L91) assumes a positive ordered pair maximizing $y+z$ among strict positive solutions and $g$ dividing $y,z,N$. Reduction modulo $h$ is injective on divisors of $g$. No iteration or statement on simultaneous exchanges of all three pairs is implicit.
+
+### Earlier count used in v0.3.0
+
+[FractionPowerBound.rationalUniform](FractionPowerBound.lean#L177-L190) gives a finite set of all positive nondecreasing triples for $m/n$ and a bound $F(m,n)^{2k}m^k\le C_k n^{k+1}$ for every positive integer $k$, uniformly in positive $m,n$. Taking roots and using this estimate in a growing transfer window are deductions in the companion note. No distribution theorem on primes is proved here.
+
 ## Strict Type II triples in v0.2.0
 
 All names in this section are relative to `ErdosStraus`. The two modules
