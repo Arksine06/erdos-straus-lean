@@ -1,6 +1,6 @@
 # Erdős–Straus in Lean 4
 
-**Arksine** · Version 0.3.0 · [Citation](CITATION.cff)
+**Arksine** · Version 0.4.0 · [Citation](CITATION.cff)
 
 This library formalizes reductions, sufficient conditions and obstructions for
 [Erdős problem 242](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean#L39-L43).
@@ -12,18 +12,46 @@ $$
 $$
 
 **The universal existence step remains open in this library.** The
-[module guide](MODULES.md) describes all 96 source modules. The companion
-research note is [Short continued fractions in the Erdős–Straus problem](https://github.com/Arksine06/erdos-straus/blob/main/papers/short-witnesses.md).
+[module guide](MODULES.md) describes all 104 source modules. The
+[research notes](https://github.com/Arksine06/erdos-straus/tree/v0.4.0)
+give the paper arguments and the scope of the computations.
+
+## Two solutions with the same first denominator
+
+Fix a prime $p$ and natural numbers $x,H$ with $H+p=4x$ and $0<H<p$.
+[ErdosStraus.ExactSpacing.characterize](ExactSpacing.lean) proves that
+these two conditions are equivalent.
+
+1. Some positive integer $w$ satisfies $4w\mid x$ and $H\mid 4w+1$.
+2. There are two strictly ordered solutions $(x,y+t,z)$ and $(x,y,z+D)$
+   with $t,D>0$ and $4tD=px$.
+
+For example, take $p=73$, $x=20$ and $H=7$. The choice $w=5$ gives
+$(20,220,4015)$ and $(20,219,4380)$. The two differences are $1$ and
+$365$, and $4\cdot1\cdot365=73\cdot20$.
+
+The proof recovers $D=pw$ and $x=4wt$ from a pair with these differences.
+It does not guarantee such a pair for every prime. The
+[companion note](https://github.com/Arksine06/erdos-straus/blob/v0.4.0/papers/paired-solutions.md)
+also studies pairs with one solution of each type. For $p\equiv1\bmod24$
+and $H^2\le2p$, the paper proves that their normalized product
+$4tD/(px)$ equals $1$ or exceeds $16$. [GapBound](GapBound.lean) checks
+the window estimate and the final integer inequality. The reduction from
+the two solutions to that inequality remains a paper argument.
+
+See the [module guide](MODULES.md#paired-solutions-in-v040) for the
+earlier parametrization, the precise scope of the gap bound and two
+separate tests involving exponents and Jacobi symbols.
 
 ## Signed sums and common divisors
 
-Three new modules accompany the [v0.3.0 notes](https://github.com/Arksine06/erdos-straus/tree/v0.3.0).
+Three modules accompany the [v0.3.0 notes](https://github.com/Arksine06/erdos-straus/tree/v0.3.0).
 
 - [SignedGrowth](SignedGrowth.lean) proves bounds on the size of ordinary and signed subset sums, allowing repeated entries. The ordinary lower bound uses a distinguished first pair.
 - [TernaryParity](TernaryParity.lean) tests when every input has an even number of nonzero evaluations under a family of maps to $\mathbb Z/3$.
 - [CommonDivisor](CommonDivisor.lean) relates numerator scaling to divisibility of three strict denominators. It also proves a divisor test for exchanging a pair of denominators.
 
-An earlier theorem, [FractionPowerBound.rationalUniform](FractionPowerBound.lean#L177-L190), bounds the full number of weakly ordered representations for **all** positive numerators and denominators. The new [three-test argument](https://github.com/Arksine06/erdos-straus/blob/v0.3.0/papers/three-tests.md) uses it at numerator four, including for composite inputs.
+An earlier theorem, [FractionPowerBound.rationalUniform](FractionPowerBound.lean#L177-L190), bounds the full number of weakly ordered representations for **all** positive numerators and denominators. The [three-test argument](https://github.com/Arksine06/erdos-straus/blob/v0.3.0/papers/three-tests.md) uses it at numerator four, including for composite inputs.
 
 The classification of supports, the formula for missing residues, rational descent, the one-place construction and the simultaneous failure theorem are paper arguments. For exact hypotheses see [the module guide](MODULES.md).
 
@@ -74,7 +102,8 @@ No priority claim is made.
    for length-three negative continued fractions. The Lean version uses
    the identity $mnX=p+n+X$ and permits entries equal to one.
 
-The companion note also studies how small a witness can be.
+The [continued fraction note](https://github.com/Arksine06/erdos-straus/blob/v0.3.0/papers/short-witnesses.md)
+also studies how small a witness can be.
 [SeparationCore](SeparationCore.lean) proves the contradiction in the
 integer system at the end of its separation argument. The declaration
 `ErdosStraus.SeparationCore.exclude` assumes the equations, divisibility
@@ -99,7 +128,7 @@ mathlib imports. The project pins Lean 4.33.1 and
 The [upstream check](scripts/check-upstream.py) verifies those pins and
 the Git blob of the referenced problem. It extracts the theorem type,
 omits the upstream proof body and checks the local target by definitional
-equality. It imports all 96 modules and checks axiom reports for 458
+equality. It imports all 104 modules and checks axiom reports for 490
 selected declarations, allowing only `propext`, `Classical.choice` and
 `Quot.sound`. These reports cover the listed declarations. They cannot
 validate an informal interpretation of the hypotheses.

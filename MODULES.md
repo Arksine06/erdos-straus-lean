@@ -16,6 +16,104 @@ The reference statement is [`Erdos242.erdos_242` in Formal Conjectures](https://
 
 After building, run `python scripts/check-upstream.py` with Python 3.11 or later. It retrieves the pinned problem, verifies its Git blob and the dependency versions, and passes the complete theorem signature to Lean. Lean checks definitional equality with the project target. Only the type is used. The upstream open proof is omitted.
 
+## Paired solutions in v0.4.0
+
+Each name in this section is relative to `ErdosStraus`. The
+[axiom check](scripts/check-upstream.py) includes every named theorem and
+definition in these eight modules. See the
+[note on paired solutions](https://github.com/Arksine06/erdos-straus/blob/v0.4.0/papers/paired-solutions.md)
+and the [residue note](https://github.com/Arksine06/erdos-straus/blob/v0.4.0/papers/row-obstructions.md)
+for the proofs that go beyond these statements.
+
+| Module | Theorems | Definitions | What Lean checks |
+|---|---:|---:|---|
+| [DivisorRecovery](DivisorRecovery.lean) | 1 | 0 | Both larger denominators from one divisor |
+| [PairedDivisors](PairedDivisors.lean) | 4 | 0 | Two divisors and their complementary factors |
+| [PairSpacing](PairSpacing.lean) | 1 | 1 | Two strict solutions with prescribed differences |
+| [ReverseSpacing](ReverseSpacing.lean) | 2 | 1 | Recovery of the parameter from the two solutions |
+| [ExactSpacing](ExactSpacing.lean) | 1 | 0 | Existence equivalence on a fixed row |
+| [GapBound](GapBound.lean) | 2 | 0 | A window estimate and a normalized integer inequality |
+| [ExponentLift](ExponentLift.lean) | 6 | 1 | Correction of a fixed exponent and an obstruction modulo 12 |
+| [RowSigns](RowSigns.lean) | 10 | 2 | Two integer intervals and divisor tests at three moduli |
+
+### Exact spacing
+
+Let $p$ be prime, $H+p=4x$ and $0<H<p$. Write $N=px$.
+[ExactSpacing.characterize](ExactSpacing.lean#L13-L17) proves that the existence
+of $w>0$ with $4w\mid x$ and $H\mid4w+1$ is equivalent to the existence of
+two solutions $(x,y+t,z)$ and $(x,y,z+D)$ with $t,D>0$ and $4tD=N$.
+Both `PairSpacing.Sol` and `ReverseSpacing.Ordered` require strictly
+increasing positive denominators and equality in $\mathbb Q$. Primality
+and the row assumptions give $\gcd(H,N)=1$ inside the proof. No congruence
+class for $p$ or square-root window is assumed here.
+
+- `DivisorRecovery.recover` takes a divisor $0<u<N$ of $N^2$ with
+  $H\mid N+u$. It uses $\gcd(H,N)=1$ to recover the other divisibility,
+  then proves $Hy=N+u$, $Hz=N+N^2/u$ and the strictly ordered equation.
+- Given $x=4wt$ with $w,t>0$ and $H\mid4w+1$, `PairedDivisors.hit1`
+  and `hit2` supply $u=4xt$ and $u=pt$. Their complements are $p^2w$ and
+  $4pxw$. Using these identities, `PairSpacing.paired` obtains the two
+  solutions with $D=pw$.
+- `ReverseSpacing.split` derives the factorization from a strict
+  solution. For a pair with the prescribed spacing, `ReverseSpacing.back`
+  recovers $D=pw$, $x=4wt$ and $H\mid4w+1$. The existence equivalence
+  does not count pairs or label the two solution types.
+
+The divisor condition has a precedent. In the branch $p\equiv1\bmod4$,
+put $a=x/w$ and $\ell=(4w+1)/H$. Then $4\mid a$ and $p=aH\ell-a-H$,
+a subfamily of [Bello Hernández et al., equation (3)](https://arxiv.org/pdf/1010.2035v2#page=2).
+For the divisor tests see also [Bradford, Propositions 1 and 2](https://math.colgate.edu/~integers/z54/z54.pdf#page=2).
+Here the formal statement relates that condition to the differences
+between two solutions. We make no priority claim.
+
+### How much of the gap bound is formalized?
+
+For primes $p\equiv1\bmod24$ and $0<H$ with $H^2\le2p$, the paper
+considers a pair of **different types** with the same first denominator.
+In Type I, exactly one denominator is divisible by $p$. In Type II,
+exactly two are divisible by $p$. If $t,D$ denote the absolute differences
+of their second and third denominators, the claim is $G=1$ or $G>16$,
+where $G=4tD/(px)$.
+
+- `GapBound.window` proves $6H<p$ from $p\ge73$ and $H^2\le2p$.
+- `GapBound.bound` assumes integers with $0<6H<p$, $m>0$,
+  $8m\le p+H$, $n=m+jH$ and $j\ne0$. It proves $16mn<(m-pj)^2$.
+
+Deriving these parameters from a mixed pair, proving the denominator bound
+and identifying $G=(m-pj)^2/(mn)$ are paper steps. The Lean equivalence
+for $G=1$ does not assert that every row containing both types admits
+such a pair.
+
+### Exponents and small moduli
+
+For integers $k>0$ and fixed $t$, `ExponentLift.Reach k v t` asks for
+$-v\le a\le v$ and $b\in\{0,1\}$ such that $4k\mid a+2kb+t$.
+`full` proves reachability for $v\ge k$. At $v=k-1$, `boundary`
+proves that exactly $t\equiv k\bmod{2k}$ fails. In the example modulo
+$35$, `gap35` proves that $a+6b+9c+3e$ cannot be divisible by $12$
+when $-2\le a\le2$ and $c+e$ is odd. Passing from prime factors to
+group coordinates and selecting the residual exponent remain separate
+arguments.
+
+In `RowSigns`, assume $p+H=4x$, $q\mid x$ and the Jacobi symbol
+$(q/H)=-1$. The predicates `HitI` and `HitII` each ask for a divisor
+$d\mid x^2$. The first requires $H\mid px+d$. The second requires
+$d<x$ and $H\mid x+d$. The two tests may use different divisors.
+
+- `three` gives both predicates for $H=3$.
+- `seven` and `fifteen` also assume $p\equiv1\bmod8$ and $q$ prime.
+  For $H=7$ both predicates follow. For $H=15$ at least one follows.
+- `window` checks the union of the two integer intervals $[-v,v]$
+  and $[2,2v+2]$ for $v\ge1$. The general multiplicative-order criterion
+  and the passage from these predicates to triples lie outside this module.
+
+For the three moduli see [CENTL, Jacobi saturation, §§1–2](https://github.com/nightwarelabz/centl/blob/408009af38f7fbf919398440d95bbd19c361863e/research/erdos-straus/JACOBI-SATURATION.md).
+For an earlier row test modulo seven see
+[Anaxia, M7.lean](https://github.com/anaxia-research/ErdosProblem1/blob/0d3c892a55d81867f8ae0ca9429e69a43dc4097e/first-denominators/lean/FirstDenominators/M7.lean).
+The present proofs use mathlib's Jacobi symbol and construct the divisors
+directly. Neither an enumeration of primes nor an asymptotic estimate is
+part of the formal statements.
+
 ## Signed sums and common divisors in v0.3.0
 
 Each name below is relative to `ErdosStraus`. The [axiom check](scripts/check-upstream.py) lists 24 declarations in SignedGrowth, six in TernaryParity and six in CommonDivisor, including intermediate lemmas.
