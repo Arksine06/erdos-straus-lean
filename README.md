@@ -1,6 +1,6 @@
 # Erdős–Straus in Lean 4
 
-**Arksine** · Version 0.4.0 · [Citation](CITATION.cff)
+**Arksine** · Version 0.4.1 · [Citation](CITATION.cff)
 
 This library formalizes reductions, sufficient conditions and obstructions for
 [Erdős problem 242](https://github.com/google-deepmind/formal-conjectures/blob/28503fd490f4419ab2301b0503d9223ed764ef8a/FormalConjectures/ErdosProblems/242.lean#L39-L43).
@@ -12,8 +12,8 @@ $$
 $$
 
 **The universal existence step remains open in this library.** The
-[module guide](MODULES.md) describes all 104 source modules. The
-[research notes](https://github.com/Arksine06/erdos-straus/tree/v0.4.0)
+[module guide](MODULES.md) describes all 114 source modules. The
+[research notes](https://github.com/Arksine06/erdos-straus/tree/v0.4.1)
 give the paper arguments and the scope of the computations.
 
 ## Two solutions with the same first denominator
@@ -30,18 +30,36 @@ For example, take $p=73$, $x=20$ and $H=7$. The choice $w=5$ gives
 $(20,220,4015)$ and $(20,219,4380)$. The two differences are $1$ and
 $365$, and $4\cdot1\cdot365=73\cdot20$.
 
-The proof recovers $D=pw$ and $x=4wt$ from a pair with these differences.
-It does not guarantee such a pair for every prime. The
-[companion note](https://github.com/Arksine06/erdos-straus/blob/v0.4.0/papers/paired-solutions.md)
-also studies pairs with one solution of each type. For $p\equiv1\bmod24$
-and $H^2\le2p$, the paper proves that their normalized product
-$4tD/(px)$ equals $1$ or exceeds $16$. [GapBound](GapBound.lean) checks
-the window estimate and the final integer inequality. The reduction from
-the two solutions to that inequality remains a paper argument.
+[PairBijection.equivalence](PairBijection.lean) gives an explicit bijection.
+Its inverse reads $w=D/p$ off the pair. The same module proves $x=4wt$
+and identifies the first triple as Type I and the second as Type II.
 
-See the [module guide](MODULES.md#paired-solutions-in-v040) for the
-earlier parametrization, the precise scope of the gap bound and two
-separate tests involving exponents and Jacobi symbols.
+Now let $p\equiv1\pmod{24}$ and $H^2\le2p$. Given any two strict
+solutions on the row, one of each type, let $t,D$ be the absolute
+differences of the second and third denominators. Then
+
+$$
+G=\frac{4tD}{px}=1 \quad\text{or}\quad G>16.
+$$
+
+[MixedGap.separation](MixedGap.lean) starts with the rational equation
+and the two divisibility types. [MixedGap.threshold_iff](GapThreshold.lean)
+proves that for every **real** $1\le T\le16$, a mixed pair with $G\le T$
+exists on the row exactly when the divisor test above succeeds. The test
+can fail even on a mixed row. See the [proof](https://github.com/Arksine06/erdos-straus/blob/v0.4.1/papers/paired-solutions.md)
+and [module guide](MODULES.md#spacing-and-finite-estimates-in-v041).
+
+## Finite estimates for counting rows
+
+The [note on many rows](https://github.com/Arksine06/erdos-straus/blob/v0.4.1/papers/many-rows.md)
+counts different first denominators. Three parts now have Lean proofs.
+
+- [SwitchMoment](SwitchMoment.lean) bounds the second moment under a finite product law with independent switches.
+- [IntervalTransfer](IntervalTransfer.lean) transfers a signed sum of congruence indicators from a full period to an interval. It uses [a counting lemma](KRKResidue.lean) from Kandukoori, Ramesh and Kumar.
+- [RowPairs](RowPairs.lean) extracts disjoint same-row pairs from excess hits.
+
+The three asymptotic bounds remain paper results. Their arithmetic
+hypotheses, error terms and constants require further work in Lean.
 
 ## Signed sums and common divisors
 
@@ -128,7 +146,7 @@ mathlib imports. The project pins Lean 4.33.1 and
 The [upstream check](scripts/check-upstream.py) verifies those pins and
 the Git blob of the referenced problem. It extracts the theorem type,
 omits the upstream proof body and checks the local target by definitional
-equality. It imports all 104 modules and checks axiom reports for 490
+equality. It imports all 114 modules and checks axiom reports for 543
 selected declarations, allowing only `propext`, `Classical.choice` and
 `Quot.sound`. These reports cover the listed declarations. They cannot
 validate an informal interpretation of the hypotheses.
@@ -142,4 +160,4 @@ discussions are in English.
 
 ## Licensing
 
-Copyright © 2026 Arksine. The Lean source files, scripts and workflows are distributed under the [MIT License](LICENSE). The original documentation is licensed under [CC BY 4.0](LICENSE-CC-BY-4.0.md). Third-party material retains its original terms.
+Copyright © 2026 Arksine. Original Lean code, scripts and workflows are distributed under the [MIT License](LICENSE). The original documentation is licensed under [CC BY 4.0](LICENSE-CC-BY-4.0.md). [KRKResidue.lean](KRKResidue.lean) contains a [third-party proof](https://github.com/sushaan-k/erdos-straus-lean/blob/f6c99eaaca6ec7a7226a7a16bef1cd2b09e36660/ErdosStraus/Counting/Transfer.lean#L365-L398) by Kandukoori, Ramesh and Kumar under the [Apache License 2.0](LICENSE-Apache-2.0.txt). The imports and namespace have been changed.

@@ -16,6 +16,46 @@ The reference statement is [`Erdos242.erdos_242` in Formal Conjectures](https://
 
 After building, run `python scripts/check-upstream.py` with Python 3.11 or later. It retrieves the pinned problem, verifies its Git blob and the dependency versions, and passes the complete theorem signature to Lean. Lean checks definitional equality with the project target. Only the type is used. The upstream open proof is omitted.
 
+## Spacing and finite estimates in v0.4.1
+
+The ten new modules export 38 theorems and 15 definitions or abbreviations.
+The [axiom audit](scripts/check-upstream.py) checks all 53 declarations.
+Names below omit the `ErdosStraus` prefix.
+
+### From the equation to the gap
+
+The [spacing note](https://github.com/Arksine06/erdos-straus/blob/v0.4.1/papers/paired-solutions.md)
+uses $H=4x-p$. Every triple satisfies `PairSpacing.Sol`, which requires
+positive, strictly increasing denominators and equality in $\mathbb Q$.
+
+| Module | Entry points | Scope |
+|---|---|---|
+| [PairBijection](PairBijection.lean) | `equivalence`, `recover`, `types` | An explicit equivalence between the divisor witnesses and the ordered pairs with $4tD=px$. The inverse is $D/p$. Both type labels follow from the pair. |
+| [MixedIndices](MixedIndices.lean) | `First`, `Second`, `first`, `second` | On a row with $0<H<p$, $p$ cannot divide $x$. Type I allows either of the remaining positions. The proof locates the multiple and extracts both sets of indices. |
+| [GapRatio](GapRatio.lean) | `reduce` | Constructs positive $m,n$ with $an=4xbm$, $8m\le p+H$ and $n=m+jH$ for an integer $j$. |
+| [GapIdentity](GapIdentity.lean) | `MixedGap.differences`, `MixedGap.normalized` | Retains the signs of both differences and proves $Gmn=(m-pj)^2$. |
+| [MixedGap](MixedGap.lean) | `dichotomy`, `separation` | For prime $p\equiv1\pmod{24}$, $0<H$ and $H^2\le2p$, a pair of different types has $G=1$ or $G>16$. The equality branch fixes the order. |
+| [GapThreshold](GapThreshold.lean) | `MixedGap.pair_iff`, `MixedGap.threshold_iff` | Identifies each qualifying pair and proves the row criterion for every real threshold from 1 to 16 inclusive. |
+
+The bijection only needs primality and $0<H=4x-p<p$. The extra window
+and congruence apply to separation. There is no assertion of an optimal
+constant, or of a qualifying row for every prime.
+
+### Finite estimates for many rows
+
+The following statements implement steps of
+[Sections 6 and 7](https://github.com/Arksine06/erdos-straus/blob/v0.4.1/papers/many-rows.md#6-few-successful-large-primes).
+
+- [SwitchMoment.averaged_ranges](SwitchMoment.lean) bounds the average square by the maximum of the products of powers divided by factorials. It starts from finite probability weights and scores in $[0,1]$. The proof constructs the switch law and proves cancellation of the off-diagonal terms.
+- [IntervalTransfer.systems](IntervalTransfer.lean) takes a signed expansion with each coefficient bounded by one in absolute value. A term is an intersection of congruences whose moduli divide a common period. The discrepancy on $(X,X+N]$ is at most the number of terms, even for a period larger than $N$.
+- [KRKResidue.positive_residue_lower](KRKResidue.lean) supplies the lower bound for counting a single class. We use the [proof by Kandukoori, Ramesh and Kumar](https://github.com/sushaan-k/erdos-straus-lean/blob/f6c99eaaca6ec7a7226a7a16bef1cd2b09e36660/ErdosStraus/Counting/Transfer.lean#L365-L398) unchanged, with different imports and namespace under [Apache 2.0](LICENSE-Apache-2.0.txt).
+- [RowPairs.extract](RowPairs.lean) takes a finite set of hits with one row assigned to each. Given $N$ hits on $R$ rows with $N-R\ge2s$, it constructs a list of $s$ same-row pairs using $2s$ distinct hits.
+
+These statements are separate. Applying them still requires identifying the
+conditional law and scores for the arithmetic events, estimating the means
+and expansion size, and bounding the probability of excess hits. The
+asymptotic conclusions and all three parameter choices remain on paper.
+
 ## Paired solutions in v0.4.0
 
 Each name in this section is relative to `ErdosStraus`. The
@@ -66,7 +106,7 @@ For the divisor tests see also [Bradford, Propositions 1 and 2](https://math.col
 Here the formal statement relates that condition to the differences
 between two solutions. We make no priority claim.
 
-### How much of the gap bound is formalized?
+### The final inequalities in v0.4.0
 
 For primes $p\equiv1\bmod24$ and $0<H$ with $H^2\le2p$, the paper
 considers a pair of **different types** with the same first denominator.
@@ -79,10 +119,9 @@ where $G=4tD/(px)$.
 - `GapBound.bound` assumes integers with $0<6H<p$, $m>0$,
   $8m\le p+H$, $n=m+jH$ and $j\ne0$. It proves $16mn<(m-pj)^2$.
 
-Deriving these parameters from a mixed pair, proving the denominator bound
-and identifying $G=(m-pj)^2/(mn)$ are paper steps. The Lean equivalence
-for $G=1$ does not assert that every row containing both types admits
-such a pair.
+The [v0.4.1 proofs](#spacing-and-finite-estimates-in-v041) derive the
+parameters and the denominator bound, identify $G$ and apply these
+inequalities to mixed pairs.
 
 ### Exponents and small moduli
 
